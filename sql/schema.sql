@@ -261,4 +261,101 @@ CREATE TABLE IF NOT EXISTS dim_data_source (
   coverage_note VARCHAR(500) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  deleted_at TIMESTAMP 
+  deleted_at TIMESTAMP NULL,
+  source_system VARCHAR(64) NOT NULL DEFAULT 'source_catalog',
+  PRIMARY KEY (source_id),
+  KEY idx_dim_data_source_type (source_type, reliability_level)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS dim_dashboard_metric_catalog (
+  metric_catalog_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  screen_code VARCHAR(64) NOT NULL,
+  screen_name VARCHAR(120) NOT NULL,
+  metric_code VARCHAR(96) NOT NULL,
+  metric_name VARCHAR(160) NOT NULL,
+  metric_group VARCHAR(120) NULL,
+  unit VARCHAR(40) NULL,
+  time_grain ENUM('realtime', 'hour', 'day', 'week', 'month', 'quarter', 'year') NOT NULL DEFAULT 'day',
+  entity_grain VARCHAR(120) NOT NULL DEFAULT 'national',
+  data_category VARCHAR(80) NOT NULL,
+  metric_definition VARCHAR(800) NULL,
+  recommended_source_ids JSON NULL,
+  transform_rule VARCHAR(800) NULL,
+  recommended_table VARCHAR(80) NOT NULL DEFAULT 'fact_industry_metric_observation',
+  ai_usage VARCHAR(300) NULL,
+  collection_query VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP NULL,
+  source_system VARCHAR(64) NOT NULL DEFAULT 'metric_catalog',
+  PRIMARY KEY (metric_catalog_id),
+  UNIQUE KEY uk_metric_catalog (screen_code, metric_code),
+  KEY idx_metric_catalog_screen (screen_code, metric_group),
+  KEY idx_metric_catalog_category (data_category)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS fact_industry_metric_observation (
+  observation_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  metric_code VARCHAR(96) NOT NULL,
+  observed_at DATETIME NOT NULL,
+  period_start DATETIME NULL,
+  period_end DATETIME NULL,
+  region_code VARCHAR(32) NULL,
+  product_code VARCHAR(32) NULL,
+  entity_code VARCHAR(80) NULL,
+  metric_value DECIMAL(20, 6) NULL,
+  metric_text VARCHAR(300) NULL,
+  unit VARCHAR(40) NULL,
+  source_id VARCHAR(64) NOT NULL,
+  source_url VARCHAR(600) NULL,
+  confidence_score DECIMAL(5, 2) NOT NULL DEFAULT 80,
+  raw_payload JSON NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP NULL,
+  source_system VARCHAR(64) NOT NULL DEFAULT 'industry_collection',
+  PRIMARY KEY (observation_id),
+  UNIQUE KEY uk_industry_observation (metric_code, observed_at, source_id, region_code, product_code, entity_code),
+  KEY idx_industry_metric_time (metric_code, observed_at),
+  KEY idx_industry_source_time (source_id, observed_at),
+  KEY idx_industry_region_product (region_code, product_code, observed_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS dim_collection_task (
+  task_code VARCHAR(96) NOT NULL,
+  metric_code VARCHAR(96) NOT NULL,
+  task_name VARCHAR(180) NOT NULL,
+  collection_method ENUM('firecrawl_search', 'firecrawl_scrape', 'manual_import', 'api', 'computed') NOT NULL,
+  firecrawl_query VARCHAR(500) NULL,
+  target_url VARCHAR(600) NULL,
+  extraction_schema JSON NULL,
+  schedule_text VARCHAR(80) NOT NULL DEFAULT 'manual',
+  task_status ENUM('active', 'paused', 'blocked') NOT NULL DEFAULT 'active',
+  last_run_at DATETIME NULL,
+  last_status VARCHAR(80) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP NULL,
+  source_system VARCHAR(64) NOT NULL DEFAULT 'collection_plan',
+  PRIMARY KEY (task_code),
+  KEY idx_collection_task_metric (metric_code),
+  KEY idx_collection_task_status (task_status, collection_method)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ai_insight_cache (
+  cache_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  screen_code VARCHAR(64) NOT NULL,
+  context_hash CHAR(64) NOT NULL,
+  provider VARCHAR(32) NOT NULL,
+  model_name VARCHAR(80) NULL,
+  insight_json JSON NOT NULL,
+  generated_at DATETIME NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP NULL,
+  source_system VARCHAR(64) NOT NULL DEFAULT 'ai_service',
+  PRIMARY KEY (cache_id),
+  UNIQUE KEY uk_ai_insight_cache (screen_code, context_hash),
+  KEY idx_ai_insight_cache_expire (expires_at)
+) ENGINE=InnoDB;

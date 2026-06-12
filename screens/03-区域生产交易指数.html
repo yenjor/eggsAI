@@ -395,11 +395,11 @@
     .province-change {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px 14px;
-      margin: 8px 0 0;
+      gap: 5px 12px;
+      margin: 6px 0 0;
       color: #d6e9fb;
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 11px;
+      line-height: 1.6;
       list-style: none;
       padding: 0;
     }
@@ -409,15 +409,24 @@
       justify-content: space-between;
       gap: 8px;
       white-space: nowrap;
+      padding: 2px 4px;
+      border-radius: 3px;
+      transition: background .14s ease;
+    }
+
+    .province-change li:hover {
+      background: rgba(69, 229, 255, .12);
     }
 
     .province-change b {
       color: #a8ff7b;
       font-weight: 900;
+      text-shadow: 0 0 6px rgba(168, 255, 123, .6);
     }
 
     .province-change .negative b {
       color: var(--red);
+      text-shadow: 0 0 6px rgba(255, 90, 70, .6);
     }
 
     .map-panel {
@@ -615,6 +624,27 @@
       font-weight: 900;
     }
 
+    .alert-icon {
+      display: inline-block;
+      margin-right: 4px;
+      font-size: 11px;
+    }
+
+    .alert-icon.high {
+      color: #ff5a46;
+      text-shadow: 0 0 8px rgba(255, 90, 70, .8);
+    }
+
+    .alert-icon.medium {
+      color: #ffd34d;
+      text-shadow: 0 0 8px rgba(255, 211, 77, .8);
+    }
+
+    .alert-icon.low {
+      color: #6ff6a7;
+      text-shadow: 0 0 8px rgba(111, 246, 167, .8);
+    }
+
     .matrix-box,
     .trend-box {
       min-height: 0;
@@ -655,7 +685,7 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 8px;
-      height: 40px;
+      height: 28px;
       color: #d9edff;
       font-size: 13px;
       font-weight: 900;
@@ -665,7 +695,7 @@
     .region-value {
       color: var(--cyan);
       font-family: "DIN Alternate", "Bahnschrift", sans-serif;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
       text-shadow: 0 0 9px rgba(69, 229, 255, .45);
     }
@@ -673,6 +703,15 @@
     .region-change {
       color: var(--red);
       font-size: 11px;
+      font-weight: 700;
+    }
+
+    .region-change.up {
+      color: var(--red);
+    }
+
+    .region-change.down {
+      color: #6ff6a7;
     }
 
     .bottom-chart {
@@ -906,10 +945,12 @@
                   <tr><th>预警类型</th><th>区域</th><th>价差（元/斤）</th><th>预警级别</th><th>更新时间</th></tr>
                 </thead>
                 <tbody>
-                  <tr class="is-active"><td class="level-high">高价预警</td><td>上海-河北</td><td>+1.62</td><td>高</td><td>05-23 10:20</td></tr>
-                  <tr><td class="level-high">高价预警</td><td>上海-河南</td><td>+1.38</td><td>中</td><td>05-23 09:45</td></tr>
-                  <tr><td class="level-low">低价预警</td><td>四川-广东</td><td>-0.82</td><td>中</td><td>05-23 09:30</td></tr>
-                  <tr><td class="level-low">低价预警</td><td>云南-广西</td><td>-0.76</td><td>中</td><td>05-23 09:10</td></tr>
+                  <tr class="is-active"><td class="level-high">高价预警</td><td>上海-河北</td><td>+1.62</td><td><span class="alert-icon high">⚠</span>高</td><td>05-23 10:20</td></tr>
+                  <tr><td class="level-high">高价预警</td><td>上海-河南</td><td>+1.38</td><td><span class="alert-icon medium">⚠</span>中</td><td>05-23 09:45</td></tr>
+                  <tr><td class="level-high">高价预警</td><td>北京-河南</td><td>+1.24</td><td><span class="alert-icon medium">⚠</span>中</td><td>05-23 09:40</td></tr>
+                  <tr><td class="level-low">低价预警</td><td>四川-广东</td><td>-0.82</td><td><span class="alert-icon medium">⚠</span>中</td><td>05-23 09:30</td></tr>
+                  <tr><td class="level-low">低价预警</td><td>云南-广西</td><td>-0.76</td><td><span class="alert-icon medium">⚠</span>中</td><td>05-23 09:10</td></tr>
+                  <tr><td class="level-low">低价预警</td><td>贵州-浙江</td><td>-0.68</td><td><span class="alert-icon low">⚠</span>低</td><td>05-23 09:05</td></tr>
                 </tbody>
               </table>
             </div>
@@ -927,32 +968,32 @@
 
       <section class="bottom-grid" aria-label="五大区域价格指数趋势">
         <article class="region-card is-active" data-region-card="华北">
-          <div class="region-head"><span>华北区域指数</span><span class="region-change">环比 +0.08 ↑</span></div>
+          <div class="region-head"><span>华北区域指数</span><span class="region-change">环比 <span class="up">+0.08 ↑</span></span></div>
           <div class="region-value">5.62</div>
           <div class="chart bottom-chart" id="regionNorth"></div>
         </article>
         <article class="region-card" data-region-card="东北">
-          <div class="region-head"><span>东北区域指数</span><span class="region-change">环比 +0.07 ↑</span></div>
+          <div class="region-head"><span>东北区域指数</span><span class="region-change">环比 <span class="up">+0.07 ↑</span></span></div>
           <div class="region-value" style="color:#a8e864">5.29</div>
           <div class="chart bottom-chart" id="regionNortheast"></div>
         </article>
         <article class="region-card" data-region-card="华东">
-          <div class="region-head"><span>华东区域指数</span><span class="region-change">环比 +0.05 ↑</span></div>
+          <div class="region-head"><span>华东区域指数</span><span class="region-change">环比 <span class="up">+0.05 ↑</span></span></div>
           <div class="region-value" style="color:#ffd34d">5.76</div>
           <div class="chart bottom-chart" id="regionEast"></div>
         </article>
         <article class="region-card" data-region-card="华中">
-          <div class="region-head"><span>华中区域指数</span><span class="region-change">环比 +0.04 ↑</span></div>
+          <div class="region-head"><span>华中区域指数</span><span class="region-change">环比 <span class="up">+0.04 ↑</span></span></div>
           <div class="region-value" style="color:#5fe7e7">5.41</div>
           <div class="chart bottom-chart" id="regionCentral"></div>
         </article>
         <article class="region-card" data-region-card="华南">
-          <div class="region-head"><span>华南区域指数</span><span class="region-change down">环比 -0.02 ↓</span></div>
+          <div class="region-head"><span>华南区域指数</span><span class="region-change">环比 <span class="down">-0.02 ↓</span></span></div>
           <div class="region-value" style="color:#d77cff">5.33</div>
           <div class="chart bottom-chart" id="regionSouth"></div>
         </article>
         <article class="region-card national-card" data-region-card="全国">
-          <div class="region-head"><span>全国蛋品价格指数</span><span class="region-change">环比 +0.06 ↑</span></div>
+          <div class="region-head"><span>全国蛋品价格指数</span><span class="region-change">环比 <span class="up">+0.06 ↑</span></span></div>
           <div class="region-value">5.48 <small style="font-size:12px;color:#cfe6f8;">元/斤</small></div>
           <div class="chart bottom-chart" id="nationalPrice"></div>
         </article>
@@ -1125,7 +1166,7 @@
         makeChart('productionRank', {
           backgroundColor: 'transparent',
           tooltip: tooltip(),
-          grid: { left: 82, right: 50, top: 4, bottom: 6 },
+          grid: { left: 82, right: 55, top: 4, bottom: 6 },
           xAxis: { ...axisBase('value'), show: false },
           yAxis: { ...axisBase(), inverse: true, data: ['河南省', '山东省', '河北省', '辽宁省', '安徽省', '江苏省', '湖北省', '四川省', '广西', '江西'] },
           series: [{
@@ -1133,7 +1174,7 @@
             type: 'bar',
             barWidth: 10,
             data: [58.72, 44.65, 31.58, 27.48, 18.83, 16.85, 14.62, 13.57, 11.24, 9.87],
-            label: { show: true, position: 'right', color: '#dceeff', fontSize: 10 },
+            label: { show: true, position: 'right', color: '#dceeff', fontSize: 10, formatter: '{c}万' },
             itemStyle: {
               borderRadius: [0, 5, 5, 0],
               color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
@@ -1171,7 +1212,7 @@
         makeChart('priceRank', {
           backgroundColor: 'transparent',
           tooltip: tooltip(),
-          grid: { left: 62, right: 26, top: 7, bottom: 8 },
+          grid: { left: 62, right: 32, top: 7, bottom: 8 },
           xAxis: { ...axisBase('value'), min: 5.1, max: 5.8, show: false },
           yAxis: { ...axisBase(), inverse: true, data: ['山东省', '河南省', '江苏省', '河北省', '安徽省', '湖北省', '广东省', '浙江省', '四川省', '辽宁省'] },
           series: [{
@@ -1196,7 +1237,7 @@
           grid: { left: 40, right: 4, top: 6, bottom: 20 },
           xAxis: { ...axisBase(), data: ['华北', '东北', '华东', '华中', '华南', '西南', '西北'] },
           yAxis: { ...axisBase(), data: ['西北', '西南', '华南', '华中', '华东', '东北', '华北'] },
-          visualMap: { show: false, min: -0.4, max: 0.42, inRange: { color: ['#0d5c79', '#12385a', '#ffd34d', '#ff5a46'] } },
+          visualMap: { show: false, min: -0.5, max: 0.5, inRange: { color: ['#12385a', '#0d5c79', '#1e8cd4', '#ffd34d', '#ff5a46'] } },
           series: [{
             name: '价差',
             type: 'heatmap',

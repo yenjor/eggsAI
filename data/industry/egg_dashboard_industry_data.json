@@ -1,0 +1,374 @@
+{
+  "meta": {
+    "generated_at": "2026-06-12T18:00:00+08:00",
+    "project": "AI蛋品交易中心Demo",
+    "firecrawl_status": "blocked_not_authenticated",
+    "firecrawl_note": "已安装 firecrawl-cli skill，但本机 Firecrawl CLI 未认证；本文件先沉淀指标字典、来源目录、采集查询式和公开基准值，认证后可用 dim_collection_task 批量刷新。",
+    "value_policy": "demo_value 来自当前页面演示数据；industry_observations 来自公开行业来源，作为基准或校验口径，不直接覆盖企业内部实时经营数。"
+  },
+  "sources": [
+    {
+      "source_id": "moa_daily_wholesale",
+      "name": "农业农村部市场与信息化司-农产品批发价格200指数",
+      "level": "A",
+      "type": "official",
+      "url": "https://scs.moa.gov.cn/jcyj/202606/t20260611_6484929.htm",
+      "refresh_frequency": "daily",
+      "metrics": ["national_egg_wholesale_price", "agri_200_index", "basket_index"],
+      "firecrawl_query": "农业农村部 农产品批发价格200指数 鸡蛋 最新"
+    },
+    {
+      "source_id": "moa_weekly_market",
+      "name": "农业农村部-国内外农产品市场动态/周度批发价格",
+      "level": "A",
+      "type": "official",
+      "url": "https://www.agri.cn/sj/jcyj/",
+      "refresh_frequency": "weekly",
+      "metrics": ["weekly_egg_wholesale_price", "weekly_price_yoy", "weekly_price_mom", "feed_cost_signal"],
+      "firecrawl_query": "农业农村部 国内外农产品市场动态 鸡蛋 批发市场周均价"
+    },
+    {
+      "source_id": "nbs_annual_communique",
+      "name": "国家统计局-国民经济和社会发展统计公报",
+      "level": "A",
+      "type": "official",
+      "url": "https://www.stats.gov.cn/sj/zxfbhjd/202602/t20260228_1962662.html",
+      "refresh_frequency": "yearly",
+      "metrics": ["national_poultry_egg_output", "poultry_meat_output"],
+      "firecrawl_query": "国家统计局 统计公报 禽蛋产量 最新"
+    },
+    {
+      "source_id": "mofcom_market_weekly",
+      "name": "商务预报-农产品市场动态",
+      "level": "A",
+      "type": "official",
+      "url": "https://cif.mofcom.gov.cn/newsite/html/shenzhen/html/24454065/2026/6/10/1781054222803.html",
+      "refresh_frequency": "weekly",
+      "metrics": ["weekly_egg_wholesale_price", "weekly_price_mom", "weekly_price_yoy"],
+      "firecrawl_query": "商务预报 农产品市场动态 鸡蛋批发市场周均价"
+    },
+    {
+      "source_id": "peoples_daily_market_analysis",
+      "name": "人民日报/人民财经-鸡蛋价格逆势上涨分析",
+      "level": "B",
+      "type": "industry",
+      "url": "https://finance.people.com.cn/BIG5/n1/2026/0607/c1004-40735210.html",
+      "refresh_frequency": "event",
+      "metrics": ["price_rise_reason", "farm_profit_signal", "layer_capacity_signal"],
+      "firecrawl_query": "人民日报 鸡蛋价格 为何 逆势上涨 蛋鸡 亏损 补栏"
+    },
+    {
+      "source_id": "xinhua_market_report",
+      "name": "新华网-鸡蛋涨价与零售渠道反馈",
+      "level": "B",
+      "type": "industry",
+      "url": "https://www.news.cn/food/20260612/f997bb7332d042d98bee81aefafe106c/c.html",
+      "refresh_frequency": "event",
+      "metrics": ["retail_price_signal", "channel_stock_signal", "consumer_demand_signal"],
+      "firecrawl_query": "新华网 鸡蛋涨价 山姆 盒马 限购 价格 农业农村部"
+    },
+    {
+      "source_id": "ndrc_cold_chain_plan",
+      "name": "国家发改委/国务院-十四五冷链物流发展规划",
+      "level": "A",
+      "type": "policy",
+      "url": "https://www.gov.cn/zhengce/content/2021-12/12/content_5660244.htm",
+      "refresh_frequency": "policy",
+      "metrics": ["cold_chain_policy_target", "cold_chain_node_plan"],
+      "firecrawl_query": "十四五 冷链物流发展规划 农产品 冷链 节点"
+    },
+    {
+      "source_id": "samr_food_sampling",
+      "name": "市场监管总局-食品安全抽检与标准",
+      "level": "A",
+      "type": "official",
+      "url": "https://www.samr.gov.cn/spcjs/",
+      "refresh_frequency": "weekly",
+      "metrics": ["food_sampling_pass_rate", "egg_quality_exception", "recall_event"],
+      "firecrawl_query": "市场监管总局 食品安全抽检 鸡蛋 合格 不合格 最新"
+    },
+    {
+      "source_id": "nda_data_factor_policy",
+      "name": "国家数据局-数据要素和可信数据空间政策",
+      "level": "A",
+      "type": "policy",
+      "url": "https://www.nda.gov.cn/",
+      "refresh_frequency": "policy",
+      "metrics": ["trusted_data_space_progress", "data_asset_policy", "data_product_governance"],
+      "firecrawl_query": "国家数据局 可信数据空间 数据要素 数据资产 政策"
+    },
+    {
+      "source_id": "gacc_trade_statistics",
+      "name": "海关总署-进出口统计数据查询",
+      "level": "A",
+      "type": "official",
+      "url": "http://stats.customs.gov.cn/",
+      "refresh_frequency": "monthly",
+      "metrics": ["egg_export_volume", "egg_product_export_value", "export_destination_flow"],
+      "firecrawl_query": "海关总署 0407 0408 蛋品 出口 目的地 数据"
+    },
+    {
+      "source_id": "exchange_futures",
+      "name": "商品交易所-鸡蛋期货行情与持仓",
+      "level": "A",
+      "type": "exchange",
+      "url": "https://www.dce.com.cn/",
+      "refresh_frequency": "daily",
+      "metrics": ["egg_futures_price", "egg_futures_open_interest", "futures_position_index"],
+      "firecrawl_query": "大连商品交易所 鸡蛋期货 持仓 行情 最新"
+    },
+    {
+      "source_id": "weather_public",
+      "name": "中国气象公共服务与天气预警",
+      "level": "A",
+      "type": "weather",
+      "url": "https://www.weather.com.cn/",
+      "refresh_frequency": "hourly",
+      "metrics": ["weather_impact_index", "route_weather_alert", "temperature_delay_risk"],
+      "firecrawl_query": "中国天气网 暴雨 高温 冷链 运输 预警"
+    },
+    {
+      "source_id": "enterprise_platform",
+      "name": "平台交易、库存、物流、质检、溯源和API日志",
+      "level": "C",
+      "type": "enterprise",
+      "url": null,
+      "refresh_frequency": "realtime",
+      "metrics": ["trade_amount", "trade_volume", "inventory", "fulfillment", "scan_count", "api_calls"],
+      "firecrawl_query": null
+    }
+  ],
+  "industry_observations": [
+    {
+      "metric_code": "national_egg_wholesale_price",
+      "metric_name": "全国鸡蛋批发均价",
+      "observed_at": "2026-06-12T14:00:00+08:00",
+      "value": 10.78,
+      "unit": "元/公斤",
+      "normalized_value": 5.39,
+      "normalized_unit": "元/斤",
+      "source_id": "moa_daily_wholesale",
+      "source_url": "https://m.sohu.com/a/1035707750_123753",
+      "note": "媒体转引农业农村部6月12日数据：鸡蛋10.78元/公斤，与昨日持平。"
+    },
+    {
+      "metric_code": "agri_200_index",
+      "metric_name": "农产品批发价格200指数",
+      "observed_at": "2026-06-12T14:00:00+08:00",
+      "value": 113.53,
+      "unit": "点",
+      "source_id": "moa_daily_wholesale",
+      "source_url": "https://m.sohu.com/a/1035707750_123753",
+      "note": "6月12日指数比昨日下降0.06点。"
+    },
+    {
+      "metric_code": "weekly_egg_wholesale_price",
+      "metric_name": "鸡蛋批发市场周均价",
+      "observed_at": "2026-06-10T00:00:00+08:00",
+      "period_start": "2026-06-01",
+      "period_end": "2026-06-07",
+      "value": 10.5,
+      "unit": "元/公斤",
+      "source_id": "mofcom_market_weekly",
+      "source_url": "https://cif.mofcom.gov.cn/newsite/html/shenzhen/html/24454065/2026/6/10/1781054222803.html",
+      "note": "2026年第23周周均价10.50元/公斤，环比涨7.3%，同比高40.2%。"
+    },
+    {
+      "metric_code": "national_poultry_egg_output",
+      "metric_name": "全国禽蛋产量",
+      "observed_at": "2025-12-31T00:00:00+08:00",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "value": 3498,
+      "unit": "万吨",
+      "source_id": "nbs_annual_communique",
+      "source_url": "https://www.stats.gov.cn/sj/zxfbhjd/202602/t20260228_1962662.html",
+      "note": "2025年全国禽蛋产量3498万吨，同比下降2.5%。"
+    },
+    {
+      "metric_code": "egg_market_price_annual_avg",
+      "metric_name": "鸡蛋集贸市场全年均价",
+      "observed_at": "2025-12-31T00:00:00+08:00",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "value": 9.25,
+      "unit": "元/公斤",
+      "source_id": "peoples_daily_market_analysis",
+      "source_url": "https://www.peoplecen.com/html/2026/chany_0611/27767.html",
+      "note": "报道转引农业农村部畜牧兽医局：2025年全年鸡蛋集贸市场均价9.25元/公斤，较2024年下降13.55%，全年11个月处于亏损状态。"
+    }
+  ],
+  "screens": [
+    {
+      "screen_code": "overview",
+      "screen_name": "总览驾驶舱",
+      "metrics": [
+        { "metric_code": "overview_layer_inventory", "name": "在产蛋鸡存栏量", "unit": "亿只", "demo_value": 12.35, "source_ids": ["enterprise_platform", "peoples_daily_market_analysis"], "query": "全国 在产蛋鸡存栏 最新 蛋鸡" },
+        { "metric_code": "overview_laying_rate", "name": "今日产蛋率", "unit": "%", "demo_value": 91.36, "source_ids": ["enterprise_platform"], "query": "蛋鸡 产蛋率 行业均值" },
+        { "metric_code": "overview_monthly_egg_output", "name": "当月产蛋量", "unit": "万吨", "demo_value": 343.21, "source_ids": ["enterprise_platform", "nbs_annual_communique"], "query": "全国 鸡蛋 月度产量 最新" },
+        { "metric_code": "trade_amount", "name": "今日交易额", "unit": "万元", "demo_value": 1287654, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "trade_volume", "name": "今日交易量", "unit": "吨", "demo_value": 4856, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "national_price", "name": "全国均价", "unit": "元/斤", "demo_value": 5.48, "industry_benchmark": 5.39, "source_ids": ["moa_daily_wholesale"], "query": "农业农村部 鸡蛋 10.78 元/公斤 最新" },
+        { "metric_code": "prosperity_index", "name": "综合景气指数", "unit": "点", "demo_value": 112.7, "source_ids": ["moa_daily_wholesale", "moa_weekly_market", "enterprise_platform"], "query": "鸡蛋 景气指数 供需 成本 价格 最新" },
+        { "metric_code": "inventory_days", "name": "库存保障天数", "unit": "天", "demo_value": 23, "source_ids": ["enterprise_platform"], "query": "鸡蛋 库存 天数 保供 最新" },
+        { "metric_code": "warning_count", "name": "预警事件", "unit": "起", "demo_value": 12, "source_ids": ["enterprise_platform", "moa_daily_wholesale", "samr_food_sampling"], "query": "鸡蛋 价格 供应 质量 预警 最新" },
+        { "metric_code": "api_usage", "name": "API调用量", "unit": "万次", "demo_value": 1248.56, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "price_forecast_7d", "name": "未来7天价格趋势预测", "unit": "元/斤", "demo_value": 5.48, "source_ids": ["moa_daily_wholesale", "enterprise_platform"], "query": "鸡蛋价格 未来一周 预测" }
+      ]
+    },
+    {
+      "screen_code": "region03",
+      "screen_name": "区域生产交易指数",
+      "metrics": [
+        { "metric_code": "region_layer_inventory", "name": "在产蛋鸡存栏", "unit": "亿只", "demo_value": 12.35, "source_ids": ["enterprise_platform", "peoples_daily_market_analysis"], "query": "在产蛋鸡存栏 省份 最新" },
+        { "metric_code": "region_monthly_output", "name": "月度产量", "unit": "万吨", "demo_value": 343.21, "source_ids": ["enterprise_platform", "nbs_annual_communique"], "query": "各省 禽蛋产量 月度 统计" },
+        { "metric_code": "region_trade_volume", "name": "今日交易量", "unit": "吨", "demo_value": 4856, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "region_national_price", "name": "全国均价", "unit": "元/斤", "demo_value": 5.48, "industry_benchmark": 5.39, "source_ids": ["moa_daily_wholesale"], "query": "农业农村部 全国鸡蛋批发价格 最新" },
+        { "metric_code": "region_price_spread_alerts", "name": "区域价差预警", "unit": "条", "demo_value": 12, "source_ids": ["enterprise_platform", "moa_daily_wholesale"], "query": "鸡蛋 区域 价差 预警 最新" },
+        { "metric_code": "region_sample_coverage", "name": "样本覆盖率", "unit": "%", "demo_value": 92.35, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "region_flow_count", "name": "主产流向", "unit": "条", "demo_value": 42, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "region_core_nodes", "name": "核心节点", "unit": "个", "demo_value": 9, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "region_hot_price_area", "name": "高温价格区", "unit": "个", "demo_value": 7, "source_ids": ["enterprise_platform", "moa_daily_wholesale"], "query": "鸡蛋 高价区域 批发市场 最新" }
+      ]
+    },
+    {
+      "screen_code": "category04",
+      "screen_name": "品类品种指数",
+      "metrics": [
+        { "metric_code": "category_trade_amount", "name": "品类交易额", "unit": "万元", "demo_value": 1287654, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "brand_egg_share", "name": "品牌蛋占比", "unit": "%", "demo_value": 28.34, "source_ids": ["enterprise_platform", "xinhua_market_report"], "query": "品牌鸡蛋 市场占比 中国" },
+        { "metric_code": "functional_egg_growth", "name": "功能蛋增速", "unit": "%", "demo_value": 32.58, "source_ids": ["enterprise_platform"], "query": "功能蛋 富硒 DHA 鸡蛋 市场 增速" },
+        { "metric_code": "raw_egg_premium_rate", "name": "可生食溢价率", "unit": "%", "demo_value": 41.26, "source_ids": ["enterprise_platform", "xinhua_market_report"], "query": "可生食鸡蛋 溢价率 价格" },
+        { "metric_code": "egg_product_trade_volume", "name": "蛋制品交易量", "unit": "吨", "demo_value": 98765, "source_ids": ["enterprise_platform", "gacc_trade_statistics"], "query": "蛋制品 出口 贸易量 0408" },
+        { "metric_code": "new_product_count", "name": "新品数量", "unit": "款", "demo_value": 156, "source_ids": ["enterprise_platform"], "query": "鸡蛋 新品 可生食 富硒 DHA 品牌" },
+        { "metric_code": "category_structure_share", "name": "品类结构占比", "unit": "%", "demo_value": null, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "brand_top10_trade_amount", "name": "品牌蛋TOP10交易额", "unit": "万元", "demo_value": null, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "export_category_flow", "name": "出口蛋品品类流向", "unit": "吨/万元", "demo_value": null, "source_ids": ["gacc_trade_statistics", "enterprise_platform"], "query": "中国 蛋品 出口 流向 香港 日本 美国 0407 0408" },
+        { "metric_code": "function_egg_price_ladder", "name": "功能蛋价格梯度", "unit": "元/斤", "demo_value": null, "source_ids": ["enterprise_platform", "moa_daily_wholesale"], "query": "富硒蛋 DHA蛋 有机蛋 可生食蛋 价格" }
+      ]
+    },
+    {
+      "screen_code": "transport05",
+      "screen_name": "全国运输一张网",
+      "metrics": [
+        { "metric_code": "vehicle_in_transit", "name": "在途车辆", "unit": "辆", "demo_value": 5342, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "daily_dispatch_volume", "name": "今日发运量", "unit": "吨", "demo_value": 18760, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "punctual_rate", "name": "准时达率", "unit": "%", "demo_value": 94.6, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "cold_chain_coverage", "name": "冷链覆盖率", "unit": "%", "demo_value": 96.3, "source_ids": ["enterprise_platform", "ndrc_cold_chain_plan"], "query": "农产品 冷链 覆盖率 鸡蛋 物流" },
+        { "metric_code": "transport_loss_rate", "name": "运输损耗率", "unit": "%", "demo_value": 0.28, "source_ids": ["enterprise_platform"], "query": "鸡蛋 运输 损耗率 冷链" },
+        { "metric_code": "empty_load_rate", "name": "空载率", "unit": "%", "demo_value": 19.4, "source_ids": ["enterprise_platform"], "query": "冷链物流 空载率 农产品" },
+        { "metric_code": "registered_vehicle_count", "name": "注册车辆", "unit": "辆", "demo_value": 46812, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "cold_chain_vehicle_share", "name": "冷链车辆占比", "unit": "%", "demo_value": 78.6, "source_ids": ["enterprise_platform", "ndrc_cold_chain_plan"], "query": "冷链车辆 占比 农产品 物流" },
+        { "metric_code": "avg_transport_duration", "name": "平均运输时长", "unit": "小时", "demo_value": 23.6, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "cold_chain_break_events", "name": "冷链断链事件", "unit": "起", "demo_value": 18, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "transport_cost_sales_ratio", "name": "运输成本占销售额比", "unit": "%", "demo_value": 4.62, "source_ids": ["enterprise_platform"], "query": "农产品 物流成本 占销售额 比例 冷链" },
+        { "metric_code": "capacity_forecast_24h", "name": "24小时可用运力预测", "unit": "吨", "demo_value": 19845, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "capacity_forecast_48h", "name": "48小时可用运力预测", "unit": "吨", "demo_value": 18632, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "dispatch_trip_count", "name": "调度车次", "unit": "车次", "demo_value": 1245, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "dispatch_punctual_rate", "name": "调度准时率", "unit": "%", "demo_value": 94.2, "source_ids": ["enterprise_platform"], "query": null }
+      ]
+    },
+    {
+      "screen_code": "trade06",
+      "screen_name": "五大交易中心一张网",
+      "metrics": [
+        { "metric_code": "five_center_gmv", "name": "五中心今日GMV", "unit": "万元", "demo_value": 43180, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "five_center_trade_volume", "name": "今日成交量", "unit": "吨", "demo_value": 6842, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "center_inventory_total", "name": "中心库存总量", "unit": "吨", "demo_value": 38762, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "cross_center_transfer_volume", "name": "跨中心调拨量", "unit": "吨", "demo_value": 5860, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "overall_fulfillment_rate", "name": "综合履约率", "unit": "%", "demo_value": 98.6, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "emergency_event_count", "name": "应急事件", "unit": "起", "demo_value": 2, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "center_overview", "name": "中心概览", "unit": "多指标", "demo_value": null, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "center_inventory_waterline", "name": "中心库存水位", "unit": "吨/%", "demo_value": null, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "dispatch_rank", "name": "中心间调拨排行", "unit": "吨/次", "demo_value": null, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "center_score_rank", "name": "五大中心综合排名", "unit": "分", "demo_value": null, "source_ids": ["enterprise_platform"], "query": null }
+      ]
+    },
+    {
+      "screen_code": "bay07",
+      "screen_name": "大湾区产供销趋势",
+      "metrics": [
+        { "metric_code": "gba_daily_supply", "name": "日均供应量", "unit": "吨", "demo_value": 9845, "source_ids": ["enterprise_platform", "nbs_annual_communique"], "query": "粤港澳大湾区 鸡蛋 供应量 日均" },
+        { "metric_code": "gba_daily_consumption", "name": "日均消费量", "unit": "吨", "demo_value": 8930, "source_ids": ["enterprise_platform"], "query": "广东 香港 澳门 鸡蛋 消费量 日均" },
+        { "metric_code": "gba_supply_gap_7d", "name": "未来7天缺口", "unit": "吨", "demo_value": -320, "source_ids": ["enterprise_platform", "moa_daily_wholesale"], "query": "大湾区 鸡蛋 保供 缺口 预测" },
+        { "metric_code": "hk_macao_fulfillment_rate", "name": "港澳保供履约率", "unit": "%", "demo_value": 98.7, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "local_output", "name": "本地日产量", "unit": "吨", "demo_value": 2680.5, "source_ids": ["enterprise_platform"], "query": "广东 鸡蛋 产量 最新" },
+        { "metric_code": "incoming_volume", "name": "外省调入量", "unit": "吨", "demo_value": 5420, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "source_origin_share", "name": "供应来源地分布", "unit": "吨/%", "demo_value": null, "source_ids": ["enterprise_platform"], "query": "大湾区 鸡蛋 调入 山东 河南 河北 湖北 广西" },
+        { "metric_code": "brand_consumption_share", "name": "品牌蛋消费占比", "unit": "%", "demo_value": 34.7, "source_ids": ["enterprise_platform", "xinhua_market_report"], "query": "品牌蛋 消费占比 大湾区" },
+        { "metric_code": "per_capita_consumption", "name": "人均消费量对比", "unit": "公斤/人", "demo_value": null, "source_ids": ["enterprise_platform", "nbs_annual_communique"], "query": "中国 禽蛋 人均消费量 广东 香港 澳门" },
+        { "metric_code": "hk_daily_consumption", "name": "香港日均消费", "unit": "吨", "demo_value": 1410, "source_ids": ["enterprise_platform"], "query": "香港 鸡蛋 日均 消费 吨" },
+        { "metric_code": "macao_daily_consumption", "name": "澳门日均消费", "unit": "吨", "demo_value": 905, "source_ids": ["enterprise_platform"], "query": "澳门 鸡蛋 日均 消费 吨" },
+        { "metric_code": "holiday_consumption_uplift", "name": "节假日消费预警", "unit": "%", "demo_value": 12.6, "source_ids": ["enterprise_platform", "xinhua_market_report"], "query": "端午 鸡蛋 消费 需求 增长" },
+        { "metric_code": "key_customer_fulfillment", "name": "重点客户履约率", "unit": "%", "demo_value": 98.3, "source_ids": ["enterprise_platform"], "query": null }
+      ]
+    },
+    {
+      "screen_code": "prosperity08",
+      "screen_name": "蛋业景气预警",
+      "metrics": [
+        { "metric_code": "cebi", "name": "综合景气指数", "unit": "点", "demo_value": 62.4, "source_ids": ["moa_daily_wholesale", "moa_weekly_market", "enterprise_platform"], "query": "鸡蛋 景气指数 价格 供给 成本 消费" },
+        { "metric_code": "capacity_supply_index", "name": "产能供给指数", "unit": "点", "demo_value": 58.3, "source_ids": ["enterprise_platform", "peoples_daily_market_analysis"], "query": "蛋鸡产能 供给 指数 在产存栏" },
+        { "metric_code": "cost_profit_index", "name": "成本盈利指数", "unit": "点", "demo_value": 45.7, "source_ids": ["moa_weekly_market", "peoples_daily_market_analysis"], "query": "蛋鸡 养殖 成本 盈利 饲料 2026" },
+        { "metric_code": "market_flow_index", "name": "市场流通指数", "unit": "点", "demo_value": 64.1, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "consumption_boom_index", "name": "消费景气指数", "unit": "点", "demo_value": 68.9, "source_ids": ["xinhua_market_report", "enterprise_platform"], "query": "鸡蛋 消费 端午 需求 2026" },
+        { "metric_code": "warning_level", "name": "综合预警等级", "unit": "等级", "demo_value": "III级 黄色预警", "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "breeding_restock_index", "name": "禽畜补栏指数", "unit": "点", "demo_value": 101.8, "source_ids": ["peoples_daily_market_analysis"], "query": "蛋鸡 补栏 指数 2026" },
+        { "metric_code": "feed_cost_index", "name": "饲料成本指数", "unit": "点", "demo_value": 106.4, "source_ids": ["moa_weekly_market"], "query": "蛋鸡配合饲料 价格 6月第1周 2026" },
+        { "metric_code": "futures_position_index", "name": "期货持仓指数", "unit": "点", "demo_value": 95.6, "source_ids": ["exchange_futures"], "query": "鸡蛋期货 持仓 指数 最新" },
+        { "metric_code": "weather_impact_index", "name": "天气影响指数", "unit": "点", "demo_value": 97.3, "source_ids": ["weather_public"], "query": "天气 影响 鸡蛋 运输 供应" },
+        { "metric_code": "holiday_demand_index", "name": "节假日需求指数", "unit": "点", "demo_value": 108.2, "source_ids": ["xinhua_market_report"], "query": "端午 鸡蛋 需求 增长" },
+        { "metric_code": "warning_events", "name": "预警事件", "unit": "条", "demo_value": 4, "source_ids": ["enterprise_platform", "moa_daily_wholesale"], "query": null }
+      ]
+    },
+    {
+      "screen_code": "quality09",
+      "screen_name": "质量安全与品牌价值",
+      "metrics": [
+        { "metric_code": "sampling_pass_rate", "name": "抽检合格率", "unit": "%", "demo_value": 99.12, "source_ids": ["enterprise_platform", "samr_food_sampling"], "query": "市场监管总局 鸡蛋 抽检 合格率 最新" },
+        { "metric_code": "trace_coverage_rate", "name": "溯源覆盖率", "unit": "%", "demo_value": 98.76, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "breakage_rate", "name": "破损率", "unit": "%", "demo_value": 0.28, "source_ids": ["enterprise_platform"], "query": "鸡蛋 破损率 冷链 运输" },
+        { "metric_code": "drug_residue_exception_rate", "name": "药残异常率", "unit": "%", "demo_value": 0.012, "source_ids": ["enterprise_platform", "samr_food_sampling"], "query": "鸡蛋 药残 抽检 不合格 最新" },
+        { "metric_code": "brand_egg_premium_rate", "name": "品牌蛋溢价率", "unit": "%", "demo_value": 18.45, "source_ids": ["enterprise_platform", "xinhua_market_report"], "query": "品牌蛋 溢价率 鸡蛋" },
+        { "metric_code": "recall_closed_rate", "name": "召回闭环率", "unit": "%", "demo_value": 100, "source_ids": ["enterprise_platform", "samr_food_sampling"], "query": "鸡蛋 召回 事件 最新" },
+        { "metric_code": "haugh_unit", "name": "哈夫单位", "unit": "分", "demo_value": 90.6, "source_ids": ["enterprise_platform"], "query": "鸡蛋 哈夫单位 质量 等级 标准" },
+        { "metric_code": "air_cell_height", "name": "气室高度", "unit": "毫米", "demo_value": 5.8, "source_ids": ["enterprise_platform"], "query": "鸡蛋 气室高度 标准" },
+        { "metric_code": "shell_strength", "name": "蛋壳强度", "unit": "kg/cm2", "demo_value": 4.32, "source_ids": ["enterprise_platform"], "query": "鸡蛋 蛋壳强度 标准" },
+        { "metric_code": "dirty_egg_rate", "name": "脏蛋率", "unit": "%", "demo_value": 0.37, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "recall_event_count_month", "name": "本月召回事件", "unit": "起", "demo_value": 5, "source_ids": ["enterprise_platform", "samr_food_sampling"], "query": "鸡蛋 召回 事件 月度" },
+        { "metric_code": "scan_count_today", "name": "今日扫码量", "unit": "次", "demo_value": 368542, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "repeat_purchase_rate", "name": "复购率", "unit": "%", "demo_value": 42.6, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "complaint_rate", "name": "投诉率", "unit": "%", "demo_value": 0.035, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "certificate_count", "name": "认证证书数量", "unit": "张", "demo_value": 1256, "source_ids": ["enterprise_platform"], "query": null }
+      ]
+    },
+    {
+      "screen_code": "data10",
+      "screen_name": "数据要素运营",
+      "metrics": [
+        { "metric_code": "data_product_count", "name": "数据产品数", "unit": "个", "demo_value": 128, "source_ids": ["enterprise_platform", "nda_data_factor_policy"], "query": "农业 数据产品 数据要素 交易 最新" },
+        { "metric_code": "authorized_customer_count", "name": "授权客户数", "unit": "家", "demo_value": 1246, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "api_call_count", "name": "API调用量", "unit": "万次", "demo_value": 1248.56, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "data_product_revenue", "name": "数据产品收入", "unit": "万元", "demo_value": 2356.78, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "data_sample_coverage", "name": "样本覆盖率", "unit": "%", "demo_value": 92.35, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "compliance_score", "name": "合规评分", "unit": "分", "demo_value": 98.3, "source_ids": ["enterprise_platform", "nda_data_factor_policy"], "query": "可信数据空间 合规 评分 指标" },
+        { "metric_code": "trade_data_daily_new", "name": "交易数据日新增", "unit": "万条", "demo_value": 2156, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "logistics_data_daily_new", "name": "物流数据日新增", "unit": "万条", "demo_value": 3246, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "data_total_size", "name": "数据总量", "unit": "TB", "demo_value": 428.67, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "daily_processing_size", "name": "日处理量", "unit": "TB", "demo_value": 12.58, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "data_table_count", "name": "表数量", "unit": "张", "demo_value": 8742, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "data_access_coverage", "name": "数据接入覆盖率", "unit": "%", "demo_value": 85.3, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "governance_rate", "name": "数据治理率", "unit": "%", "demo_value": 92.6, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "exchange_success_rate", "name": "交换成功率", "unit": "%", "demo_value": 99.2, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "value_cocreation_revenue", "name": "共创收益", "unit": "万元", "demo_value": 1256, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "masking_rate", "name": "脱敏数据占比", "unit": "%", "demo_value": 100, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "authorization_coverage", "name": "授权覆盖率", "unit": "%", "demo_value": 98.6, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "abnormal_access_count", "name": "异常访问数", "unit": "次", "demo_value": 3, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "data_asset_value", "name": "评估总值", "unit": "万元", "demo_value": 56478, "source_ids": ["enterprise_platform", "nda_data_factor_policy"], "query": "数据资产 入表 估值 农业 数据产品" },
+        { "metric_code": "growth_index", "name": "成长性指数", "unit": "点", "demo_value": 91.3, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "scarcity_index", "name": "稀缺性指数", "unit": "点", "demo_value": 89.7, "source_ids": ["enterprise_platform"], "query": null },
+        { "metric_code": "application_breadth_index", "name": "应用广度指数", "unit": "点", "demo_value": 92.6, "source_ids": ["enterprise_platform"], "query": null }
+      ]
+    }
+  ]
+}
