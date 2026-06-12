@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03-区域生产交易指数</title>
+  <style>
+    :root {
+      --screen-w: 1672;
+      --screen-h: 941;
+      --scale: 1;
+      --bg: #000916;
+      --panel: rgba(4, 29, 62, .86);
+      --panel-strong: rgba(5, 42, 83, .9);
+      --line: rgba(37, 205, 255, .58);
+      --cyan: #45e5ff;
+      --cyan-soft: rgba(69, 229, 255, .72);
+      --blue: #2f8cff;
+      --text: #e9f8ff;
+      --muted: #92bad7;
+      --orange: #ffb13d;
+      --red: #ff5a46;
+      --green: #6ff6a7;
+      --yellow: #ffd34d;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000711;
+      color: var(--text);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 8%, rgba(0, 132, 234, .34), transparent 34%),
+        radial-gradient(circle at 50% 82%, rgba(0, 90, 160, .22), transparent 44%),
+        #000711;
+    }
+
+    .screen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--screen-w) * 1px);
+      height: calc(var(--screen-h) * 1px);
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--scale));
+      transform-origin: center;
+      background:
+        linear-gradient(180deg, rgba(0, 12, 30, .16), rgba(0, 7, 19, .52)),
+        url("../assets/generated/region03/backgrounds/region03-bg-page-tech.png") center / cover no-repeat,
+        var(--bg);
+      border: 1px solid rgba(40, 195, 255, .32);
+      box-shadow: 0 0 40px rgba(0, 171, 255, .22), inset 0 0 70px rgba(0, 117, 255, .08);
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .screen::before {
+      background:
+        linear-gradient(90deg, transparent 0 49.9%, rgba(64, 229, 255, .12) 50%, transparent 50.1%),
+        radial-gradient(circle at 50% 48%, transparent 0 62%, rgba(0, 0, 0, .58) 100%);
+    }
+
+    .screen::after {
+      background: linear-gradient(180deg, rgba(58, 213, 255, .08), transparent 10%, transparent 88%, rgba(58, 213, 255, .08));
+      mix-blend-mode: screen;
+    }
+
+    .header,
+    .metric-strip,
+    .main-grid,
+    .bottom-grid,
+    .footer,
+    .toast {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      height: 60px;
+      display: grid;
+      grid-template-columns: 390px 1fr 390px;
+      align-items: start;
+      padding: 8px 13px 0;
+    }
+
+    .brand {
+      margin-top: 5px;
+      color: #f2fbff;
+      font-size: 22px;
+      font-weight: 900;
+      text-shadow: 0 0 12px rgba(76, 220, 255, .8);
+      white-space: nowrap;
+    }
+
+    .title-box {
+      justify-self: center;
+      width: 660px;
+      height: 58px;
+      display: grid;
+      place-items: start center;
+      padding-top: 4px;
+      background: url("../assets/generated/region03/backgrounds/region03-bg-title-frame.png") center top / 100% 70px no-repeat;
+      filter: drop-shadow(0 0 12px rgba(43, 201, 255, .42));
+    }
+
+    .title-box h1 {
+      margin: 0;
+      color: #ffffff;
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.1;
+      text-shadow: 0 0 10px rgba(255, 255, 255, .65), 0 0 18px rgba(60, 205, 255, .9);
+      white-space: nowrap;
+    }
+
+    .status {
+      justify-self: end;
+      display: grid;
+      gap: 2px;
+      padding-top: 2px;
+      text-align: right;
+      color: #d6e7f7;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .clock {
+      margin-left: 12px;
+      color: #fff;
+      font-family: "DIN Alternate", "Bahnschrift", "Segoe UI", sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .sync {
+      color: #7f9dbc;
+      font-size: 13px;
+    }
+
+    .sync strong {
+      margin-left: 14px;
+      color: var(--green);
+      font-weight: 800;
+      text-shadow: 0 0 8px rgba(111, 246, 167, .75);
+    }
+
+    .sync strong::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      vertical-align: 1px;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      height: 86px;
+      margin: 1px 10px 0;
+    }
+
+    .metric-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      align-items: center;
+      min-width: 0;
+      padding: 8px 14px;
+      color: inherit;
+      border: 1px solid rgba(32, 190, 255, .54);
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(6, 43, 86, .62), rgba(2, 20, 48, .84)),
+        url("../assets/generated/region03/backgrounds/region03-bg-metric-card.png") center / 100% 100% no-repeat;
+      box-shadow: inset 0 0 21px rgba(0, 166, 255, .16), 0 0 12px rgba(0, 166, 255, .08);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, .12) 48%, transparent 66%);
+      transform: translateX(-120%);
+      animation: shine 5.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .metric-card:hover,
+    .metric-card.is-active {
+      transform: translateY(-1px);
+      border-color: rgba(94, 238, 255, .95);
+      box-shadow: 0 0 18px rgba(49, 210, 255, .34), inset 0 0 24px rgba(49, 210, 255, .18);
+    }
+
+    .metric-card img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(92, 225, 255, .72));
+    }
+
+    .metric-name {
+      color: #d7e8f7;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      margin-top: 3px;
+      color: #f8fdff;
+      font-family: "DIN Alternate", "Bahnschrift", "Microsoft YaHei", sans-serif;
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      text-shadow: 0 0 12px rgba(103, 218, 255, .38);
+    }
+
+    .metric-value small {
+      margin-left: 6px;
+      color: #d3e8f8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metric-change {
+      margin-top: 5px;
+      color: #c7d9ec;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .up {
+      color: var(--red);
+    }
+
+    .down {
+      color: #9ce970;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 397px 1fr 480px;
+      gap: 7px;
+      height: 604px;
+      margin: 7px 10px 0;
+    }
+
+    .panel {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid rgba(30, 190, 255, .52);
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(5, 32, 69, .74), rgba(1, 17, 40, .88)),
+        url("../assets/generated/region03/backgrounds/region03-bg-panel.png") center / 100% 100% no-repeat;
+      box-shadow: inset 0 0 24px rgba(0, 142, 255, .14), 0 0 14px rgba(0, 156, 255, .1);
+      overflow: hidden;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .panel.is-focus {
+      border-color: rgba(101, 240, 255, .96);
+      box-shadow: 0 0 24px rgba(57, 216, 255, .34), inset 0 0 26px rgba(57, 216, 255, .18);
+    }
+
+    .panel-title {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      color: #c9f8ff;
+      font-size: 16px;
+      font-weight: 900;
+      text-shadow: 0 0 9px rgba(74, 229, 255, .85);
+      background: linear-gradient(90deg, rgba(9, 83, 143, .72), transparent 78%);
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 5px;
+      height: 18px;
+      margin-right: 8px;
+      border-radius: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .panel-body {
+      height: calc(100% - 30px);
+      padding: 8px 10px 10px;
+    }
+
+    .supply-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 188px 168px 1fr;
+      gap: 7px;
+      height: 100%;
+    }
+
+    .mini-box {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      padding: 9px 10px 6px;
+      border: 1px solid rgba(77, 163, 226, .24);
+      background: rgba(3, 25, 55, .55);
+      overflow: hidden;
+    }
+
+    .mini-box.wide {
+      grid-column: span 2;
+    }
+
+    .mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      height: 42px;
+      color: #d7eafd;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .mini-number {
+      color: #4ce4ff;
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      text-shadow: 0 0 9px rgba(76, 228, 255, .38);
+    }
+
+    .mini-number small {
+      margin-left: 4px;
+      color: #cfe4f5;
+      font-size: 11px;
+    }
+
+    .mini-change {
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .chart {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .mini-chart {
+      height: calc(100% - 42px);
+    }
+
+    .province-change {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      margin: 8px 0 0;
+      color: #d6e9fb;
+      font-size: 12px;
+      line-height: 1.5;
+      list-style: none;
+      padding: 0;
+    }
+
+    .province-change li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .province-change b {
+      color: #a8ff7b;
+      font-weight: 900;
+    }
+
+    .province-change .negative b {
+      color: var(--red);
+    }
+
+    .map-panel {
+      background:
+        linear-gradient(180deg, rgba(2, 20, 48, .66), rgba(0, 12, 32, .9)),
+        url("../assets/generated/region03/backgrounds/region03-bg-map-grid.png") center / 100% 100% no-repeat;
+    }
+
+    .map-wrap {
+      position: relative;
+      height: calc(100% - 30px);
+      padding: 0;
+    }
+
+    #chinaMap {
+      height: 100%;
+    }
+
+    .map-legend {
+      position: absolute;
+      left: 20px;
+      bottom: 35px;
+      display: grid;
+      gap: 8px;
+      color: #f2fbff;
+      font-size: 13px;
+      font-weight: 800;
+      text-shadow: 0 0 8px rgba(0, 0, 0, .8);
+      pointer-events: none;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, .75);
+    }
+
+    .legend-dot.red {
+      background: #ff3328;
+    }
+
+    .legend-dot.blue {
+      background: #2d86ff;
+    }
+
+    .legend-arrow {
+      width: 24px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    .map-summary {
+      position: absolute;
+      right: 18px;
+      top: 45px;
+      display: grid;
+      gap: 7px;
+      width: 178px;
+      color: #e9f8ff;
+      pointer-events: none;
+    }
+
+    .summary-chip {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border: 1px solid rgba(80, 209, 255, .38);
+      border-radius: 4px;
+      background: rgba(2, 22, 48, .64);
+      box-shadow: inset 0 0 14px rgba(39, 202, 255, .08);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .summary-chip b {
+      color: var(--yellow);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 17px;
+    }
+
+    .south-sea {
+      position: absolute;
+      right: 12px;
+      bottom: 28px;
+      width: 88px;
+      height: 140px;
+      border: 1px solid rgba(168, 220, 255, .55);
+      background:
+        radial-gradient(circle at 48% 23%, rgba(55, 197, 255, .18), transparent 36%),
+        rgba(2, 16, 36, .76);
+      box-shadow: inset 0 0 18px rgba(39, 202, 255, .12);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .south-sea::before {
+      content: "";
+      position: absolute;
+      inset: 14px 20px;
+      border: 2px dashed rgba(173, 222, 255, .72);
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      transform: rotate(-22deg);
+      opacity: .9;
+    }
+
+    .south-sea span {
+      position: absolute;
+      right: 7px;
+      bottom: 5px;
+      color: #d7edff;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .trade-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 228px 132px 1fr;
+      gap: 7px;
+      height: 100%;
+    }
+
+    .warning-box {
+      grid-column: span 2;
+      border-color: rgba(255, 88, 70, .48);
+      background: rgba(44, 19, 22, .58);
+      padding-top: 6px;
+      padding-bottom: 5px;
+    }
+
+    .warning-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 20px;
+      color: #ff916e;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .warning-title img {
+      width: 17px;
+      height: 17px;
+    }
+
+    .warning-table,
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #cbe1f3;
+      font-size: 10px;
+      table-layout: fixed;
+    }
+
+    .warning-table th,
+    .warning-table td {
+      height: 18px;
+      border-bottom: 1px solid rgba(125, 166, 200, .16);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .warning-table th {
+      color: #9bb8d0;
+      font-weight: 800;
+    }
+
+    .warning-table tr {
+      transition: background .16s ease;
+      cursor: pointer;
+    }
+
+    .warning-table tbody tr:hover,
+    .warning-table tbody tr.is-active {
+      background: rgba(255, 105, 70, .16);
+    }
+
+    .level-high {
+      color: #ff5a46;
+      font-weight: 900;
+    }
+
+    .level-low {
+      color: #ffd34d;
+      font-weight: 900;
+    }
+
+    .matrix-box,
+    .trend-box {
+      min-height: 0;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) 368px;
+      gap: 7px;
+      height: 144px;
+      margin: 7px 10px 0;
+    }
+
+    .region-card {
+      position: relative;
+      min-width: 0;
+      padding: 8px 9px 7px;
+      border: 1px solid rgba(30, 190, 255, .5);
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(5, 35, 75, .75), rgba(2, 19, 45, .9)),
+        url("../assets/generated/region03/backgrounds/region03-bg-panel.png") center / 100% 100% no-repeat;
+      box-shadow: inset 0 0 18px rgba(0, 142, 255, .13);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .region-card:hover,
+    .region-card.is-active {
+      transform: translateY(-1px);
+      border-color: rgba(103, 236, 255, .92);
+      box-shadow: 0 0 17px rgba(49, 210, 255, .27), inset 0 0 22px rgba(49, 210, 255, .14);
+    }
+
+    .region-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      height: 40px;
+      color: #d9edff;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .region-value {
+      color: var(--cyan);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      text-shadow: 0 0 9px rgba(69, 229, 255, .45);
+    }
+
+    .region-change {
+      color: var(--red);
+      font-size: 11px;
+    }
+
+    .bottom-chart {
+      height: 91px;
+    }
+
+    .national-card {
+      grid-column: span 1;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 26px;
+      margin: 4px 16px 0;
+      color: #6f87a6;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .footer b {
+      color: #8bb1ce;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      min-width: 220px;
+      max-width: 520px;
+      padding: 8px 14px;
+      color: #ecfbff;
+      text-align: center;
+      font-size: 13px;
+      border: 1px solid rgba(75, 226, 255, .65);
+      border-radius: 16px;
+      background: rgba(1, 18, 42, .88);
+      box-shadow: 0 0 18px rgba(54, 224, 255, .24);
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .toast.is-show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @keyframes shine {
+      0%,
+      62% {
+        transform: translateX(-120%);
+      }
+      78%,
+      100% {
+        transform: translateX(120%);
+      }
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: .65;
+        transform: scale(.88);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="screen" aria-label="区域生产交易指数交互大屏">
+      <header class="header">
+        <div class="brand">北峰蛋业蛋品行业指数展示平台</div>
+        <div class="title-box"><h1>区域生产交易指数</h1></div>
+        <div class="status">
+          <div>2025年5月23日 <span class="clock">10:30:45</span></div>
+          <div class="sync">数据更新时间：2025-05-23 10:30:00 <strong>数据正常</strong></div>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="核心指标">
+        <button class="metric-card is-active" type="button" data-focus="supply">
+          <img src="../assets/generated/region03/icons/region03-icon-inventory-chicken.png" alt="" />
+          <div>
+            <div class="metric-name">在产蛋鸡存栏</div>
+            <div class="metric-value">12.35 <small>亿只</small></div>
+            <div class="metric-change">环比 <span class="up">+0.58% ↑</span></div>
+          </div>
+        </button>
+        <button class="metric-card" type="button" data-focus="supply">
+          <img src="../assets/generated/region03/icons/region03-icon-production-egg.png" alt="" />
+          <div>
+            <div class="metric-name">月度产量</div>
+            <div class="metric-value">343.21 <small>万吨</small></div>
+            <div class="metric-change">环比 <span class="up">+5.21% ↑</span></div>
+          </div>
+        </button>
+        <button class="metric-card" type="button" data-focus="map">
+          <img src="../assets/generated/region03/icons/region03-icon-trade-cube.png" alt="" />
+          <div>
+            <div class="metric-name">今日交易量</div>
+            <div class="metric-value">4,856 <small>吨</small></div>
+            <div class="metric-change">环比 <span class="up">+6.98% ↑</span></div>
+          </div>
+        </button>
+        <button class="metric-card" type="button" data-focus="trade">
+          <img src="../assets/generated/region03/icons/region03-icon-price-tag.png" alt="" />
+          <div>
+            <div class="metric-name">全国均价</div>
+            <div class="metric-value">5.48 <small>元/斤</small></div>
+            <div class="metric-change">环比 <span class="up">+0.06元 ↑</span></div>
+          </div>
+        </button>
+        <button class="metric-card" type="button" data-focus="warning">
+          <img src="../assets/generated/region03/icons/region03-icon-warning-shield.png" alt="" />
+          <div>
+            <div class="metric-name">区域价差预警</div>
+            <div class="metric-value">12 <small>条</small></div>
+            <div class="metric-change">环比 <span class="up">+3条 ↑</span></div>
+          </div>
+        </button>
+        <button class="metric-card" type="button" data-focus="trade">
+          <img src="../assets/generated/region03/icons/region03-icon-sample-pie.png" alt="" />
+          <div>
+            <div class="metric-name">样本覆盖率</div>
+            <div class="metric-value">92.35 <small>%</small></div>
+            <div class="metric-change">环比 <span class="up">+1.26% ↑</span></div>
+          </div>
+        </button>
+      </section>
+
+      <section class="main-grid">
+        <aside class="panel supply-panel is-focus" data-panel="supply">
+          <div class="panel-title">生产供给指标</div>
+          <div class="panel-body supply-grid">
+            <div class="mini-box">
+              <div class="mini-head">
+                <div><span>在产蛋鸡存栏</span><div class="mini-number">12.35 <small>亿只</small></div></div>
+                <span class="mini-change">+0.58% ↑</span>
+              </div>
+              <div class="chart mini-chart" id="stockLine" aria-label="在产蛋鸡存栏折线图"></div>
+            </div>
+            <div class="mini-box">
+              <div class="mini-head">
+                <div><span>月度产量</span><div class="mini-number">343.21 <small>万吨</small></div></div>
+                <span class="mini-change">+5.21% ↑</span>
+              </div>
+              <div class="chart mini-chart" id="productionBar" aria-label="月度产量柱状图"></div>
+            </div>
+            <div class="mini-box">
+              <div class="mini-head"><span>各省产量同比变化（万吨）</span></div>
+              <ul class="province-change">
+                <li><span>河南</span><b>+12.8%</b></li>
+                <li><span>山东</span><b>+8.7%</b></li>
+                <li><span>河北</span><b>+6.9%</b></li>
+                <li><span>辽宁</span><b>+4.5%</b></li>
+                <li><span>四川</span><b>+3.2%</b></li>
+                <li class="negative"><span>湖北</span><b>-1.2%</b></li>
+                <li class="negative"><span>广东</span><b>-1.8%</b></li>
+                <li class="negative"><span>湖南</span><b>-2.3%</b></li>
+                <li class="negative"><span>广西</span><b>-4.6%</b></li>
+              </ul>
+            </div>
+            <div class="mini-box">
+              <div class="mini-head"><span>生产集中度 TOP5（按产量）</span></div>
+              <div class="chart mini-chart" id="topPie" aria-label="生产集中度环图"></div>
+            </div>
+            <div class="mini-box wide">
+              <div class="mini-head"><span>主产省份 TOP10（按月度产量）</span><span>单位：万吨</span></div>
+              <div class="chart mini-chart" id="productionRank" aria-label="主产省份排名柱状图"></div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel map-panel" data-panel="map">
+          <div class="panel-title">全国蛋品产销流向与价格热度分布</div>
+          <div class="map-wrap">
+            <div class="chart" id="chinaMap" aria-label="全国蛋品热力与流向地图"></div>
+            <div class="map-summary">
+              <div class="summary-chip"><span>主产流向</span><b>42</b></div>
+              <div class="summary-chip"><span>核心节点</span><b>9</b></div>
+              <div class="summary-chip"><span>高温价格区</span><b>7</b></div>
+            </div>
+            <div class="map-legend">
+              <div class="legend-row"><span class="legend-dot red"></span><span>主产区</span></div>
+              <div class="legend-row"><span class="legend-dot blue"></span><span>销区</span></div>
+              <div class="legend-row"><img class="legend-arrow" src="../assets/generated/region03/icons/region03-icon-flow-arrow-yellow.png" alt="" /><span>调拨流向</span></div>
+            </div>
+            <div class="south-sea"><span>南海诸岛</span></div>
+          </div>
+        </section>
+
+        <aside class="panel trade-panel" data-panel="trade">
+          <div class="panel-title">交易指标</div>
+          <div class="panel-body trade-grid">
+            <div class="mini-box">
+              <div class="mini-head">
+                <div><span>今日交易量（吨）</span><div class="mini-number">4,856</div></div>
+                <span class="mini-change">+6.06% ↑</span>
+              </div>
+              <div class="chart mini-chart" id="tradeBar" aria-label="今日交易量分省柱状图"></div>
+            </div>
+            <div class="mini-box">
+              <div class="mini-head">
+                <div><span>全国均价（元/斤）</span><div class="mini-number">5.48</div></div>
+                <span class="mini-change">+0.06元 ↑</span>
+              </div>
+              <div class="chart mini-chart" id="priceRank" aria-label="省均价排名图"></div>
+            </div>
+            <div class="mini-box warning-box" data-panel="warning">
+              <div class="warning-title"><img src="../assets/generated/region03/icons/region03-icon-panel-alert.png" alt="" />区域价差预警 <span>（与全国均价对比）</span></div>
+              <table class="warning-table" aria-label="区域价差预警表">
+                <thead>
+                  <tr><th>预警类型</th><th>区域</th><th>价差（元/斤）</th><th>预警级别</th><th>更新时间</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="is-active"><td class="level-high">高价预警</td><td>上海-河北</td><td>+1.62</td><td>高</td><td>05-23 10:20</td></tr>
+                  <tr><td class="level-high">高价预警</td><td>上海-河南</td><td>+1.38</td><td>中</td><td>05-23 09:45</td></tr>
+                  <tr><td class="level-low">低价预警</td><td>四川-广东</td><td>-0.82</td><td>中</td><td>05-23 09:30</td></tr>
+                  <tr><td class="level-low">低价预警</td><td>云南-广西</td><td>-0.76</td><td>中</td><td>05-23 09:10</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="mini-box matrix-box">
+              <div class="mini-head"><span>区域价差热力矩阵（元/斤）</span></div>
+              <div class="chart mini-chart" id="diffMatrix" aria-label="区域价差热力矩阵"></div>
+            </div>
+            <div class="mini-box trend-box">
+              <div class="mini-head"><span>产区-销区价差趋势（元/斤）</span></div>
+              <div class="chart mini-chart" id="tradeTrend" aria-label="产销区价差趋势图"></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="bottom-grid" aria-label="五大区域价格指数趋势">
+        <article class="region-card is-active" data-region-card="华北">
+          <div class="region-head"><span>华北区域指数</span><span class="region-change">环比 +0.08 ↑</span></div>
+          <div class="region-value">5.62</div>
+          <div class="chart bottom-chart" id="regionNorth"></div>
+        </article>
+        <article class="region-card" data-region-card="东北">
+          <div class="region-head"><span>东北区域指数</span><span class="region-change">环比 +0.07 ↑</span></div>
+          <div class="region-value" style="color:#a8e864">5.29</div>
+          <div class="chart bottom-chart" id="regionNortheast"></div>
+        </article>
+        <article class="region-card" data-region-card="华东">
+          <div class="region-head"><span>华东区域指数</span><span class="region-change">环比 +0.05 ↑</span></div>
+          <div class="region-value" style="color:#ffd34d">5.76</div>
+          <div class="chart bottom-chart" id="regionEast"></div>
+        </article>
+        <article class="region-card" data-region-card="华中">
+          <div class="region-head"><span>华中区域指数</span><span class="region-change">环比 +0.04 ↑</span></div>
+          <div class="region-value" style="color:#5fe7e7">5.41</div>
+          <div class="chart bottom-chart" id="regionCentral"></div>
+        </article>
+        <article class="region-card" data-region-card="华南">
+          <div class="region-head"><span>华南区域指数</span><span class="region-change down">环比 -0.02 ↓</span></div>
+          <div class="region-value" style="color:#d77cff">5.33</div>
+          <div class="chart bottom-chart" id="regionSouth"></div>
+        </article>
+        <article class="region-card national-card" data-region-card="全国">
+          <div class="region-head"><span>全国蛋品价格指数</span><span class="region-change">环比 +0.06 ↑</span></div>
+          <div class="region-value">5.48 <small style="font-size:12px;color:#cfe6f8;">元/斤</small></div>
+          <div class="chart bottom-chart" id="nationalPrice"></div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>注：价格指数为各区域加权平均价格，与全国均价对比反映区域价格水平；数据来源于样本企业及市场监测数据。</span>
+        <span><b>数据来源：</b>农业农村部监测平台、重点市场采集　　<b>技术支持：</b>指数平台数据中心</span>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="../assets/vendor/echarts.min.js"></script>
+  <script src="../assets/data/china-provinces.js"></script>
+  <script>
+    (() => {
+      const STAGE_W = 1672;
+      const STAGE_H = 941;
+      const charts = [];
+      const palette = {
+        cyan: '#45e5ff',
+        blue: '#2f8cff',
+        yellow: '#ffd34d',
+        orange: '#ffb13d',
+        red: '#ff5a46',
+        green: '#6ff6a7',
+        purple: '#d77cff'
+      };
+
+      function fitStage() {
+        const scale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+        document.documentElement.style.setProperty('--scale', scale.toFixed(5));
+        charts.forEach((chart) => chart.resize());
+      }
+
+      function showToast(text) {
+        const toast = document.getElementById('toast');
+        toast.textContent = text;
+        toast.classList.add('is-show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('is-show'), 1500);
+      }
+
+      function makeChart(id, option) {
+        const node = document.getElementById(id);
+        const chart = echarts.init(node, null, { renderer: 'canvas' });
+        chart.setOption(option);
+        chart.on('click', (params) => {
+          const name = params.name || params.seriesName || '指标';
+          const value = Array.isArray(params.value) ? params.value[params.value.length - 1] : params.value;
+          showToast(`${name}：${value}`);
+        });
+        charts.push(chart);
+        return chart;
+      }
+
+      function axisBase(type = 'category') {
+        return {
+          type,
+          axisLine: { lineStyle: { color: 'rgba(139, 204, 236, .28)' } },
+          axisTick: { show: false },
+          axisLabel: { color: '#9ec5e2', fontSize: 10 },
+          splitLine: { lineStyle: { color: 'rgba(87, 156, 209, .16)' } }
+        };
+      }
+
+      function tooltip(trigger = 'axis') {
+        return {
+          trigger,
+          confine: true,
+          backgroundColor: 'rgba(4, 19, 42, .94)',
+          borderColor: 'rgba(69, 229, 255, .62)',
+          textStyle: { color: '#e9f8ff', fontSize: 12 },
+          axisPointer: {
+            type: 'cross',
+            lineStyle: { color: 'rgba(114, 242, 255, .95)', width: 1 },
+            crossStyle: { color: 'rgba(114, 242, 255, .95)', width: 1 }
+          }
+        };
+      }
+
+      function lineSeries(name, data, color, area = false) {
+        return {
+          name,
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 5,
+          data,
+          lineStyle: { width: 2.2, color, shadowBlur: 7, shadowColor: color },
+          itemStyle: { color },
+          areaStyle: area ? { color: `${color}22` } : undefined
+        };
+      }
+
+      function smallLineOption(series, labels = ['12月', '1月', '2月', '3月', '4月', '5月']) {
+        return {
+          backgroundColor: 'transparent',
+          tooltip: tooltip(),
+          legend: { top: 0, right: 0, itemWidth: 18, itemHeight: 6, textStyle: { color: '#c7e8ff', fontSize: 10 } },
+          grid: { left: 28, right: 8, top: 28, bottom: 22 },
+          xAxis: { ...axisBase(), boundaryGap: false, data: labels },
+          yAxis: { ...axisBase('value'), min: 'dataMin', max: 'dataMax' },
+          series
+        };
+      }
+
+      function regionLineOption(data, color, labels = ['4-23', '4-30', '5-7', '5-14', '5-21']) {
+        return {
+          backgroundColor: 'transparent',
+          tooltip: tooltip(),
+          grid: { left: 24, right: 9, top: 8, bottom: 18 },
+          xAxis: { ...axisBase(), boundaryGap: false, data: labels },
+          yAxis: { ...axisBase('value'), min: 2.5, max: 7, splitNumber: 3 },
+          series: [lineSeries('区域指数', data, color, true)]
+        };
+      }
+
+      function renderCharts() {
+        makeChart('stockLine', smallLineOption([
+          lineSeries('2024年', [12.4, 11.5, 11.8, 11.7, 12.1, 13.2], palette.cyan),
+          lineSeries('2025年', [10.4, 9.6, 10.2, 9.5, 10.3, 11.2], '#a8e864')
+        ]));
+
+        makeChart('productionBar', {
+          backgroundColor: 'transparent',
+          tooltip: tooltip(),
+          grid: { left: 32, right: 10, top: 18, bottom: 22 },
+          xAxis: { ...axisBase(), data: ['12月', '1月', '2月', '3月', '4月', '5月'] },
+          yAxis: { ...axisBase('value'), min: 0, max: 400 },
+          series: [{
+            name: '月度产量',
+            type: 'bar',
+            barWidth: 11,
+            data: [220, 250, 285, 330, 365, 343],
+            itemStyle: {
+              borderRadius: [3, 3, 0, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#66d9ff' },
+                { offset: 1, color: '#1b6fe1' }
+              ])
+            }
+          }]
+        });
+
+        makeChart('topPie', {
+          backgroundColor: 'transparent',
+          color: ['#2f8cff', '#45e5ff', '#3bcbd6', '#ffd34d', '#7e8da5'],
+          tooltip: tooltip('item'),
+          legend: { right: 0, top: 14, orient: 'vertical', itemWidth: 8, itemHeight: 8, textStyle: { color: '#c7e8ff', fontSize: 10 } },
+          series: [{
+            name: 'TOP5占比',
+            type: 'pie',
+            radius: ['48%', '70%'],
+            center: ['34%', '54%'],
+            data: [
+              { name: '河南 15.8%', value: 15.8 },
+              { name: '山东 13.1%', value: 13.1 },
+              { name: '河北 9.2%', value: 9.2 },
+              { name: '江苏 9.1%', value: 9.1 },
+              { name: '四川 9.1%', value: 9.1 },
+              { name: '其他 43.7%', value: 43.7 }
+            ],
+            label: { show: true, position: 'center', formatter: 'TOP5占比\n56.3%', color: '#f4fbff', fontSize: 13, fontWeight: 900 },
+            itemStyle: { borderColor: '#041c3c', borderWidth: 2 }
+          }]
+        });
+
+        makeChart('productionRank', {
+          backgroundColor: 'transparent',
+          tooltip: tooltip(),
+          grid: { left: 82, right: 50, top: 4, bottom: 6 },
+          xAxis: { ...axisBase('value'), show: false },
+          yAxis: { ...axisBase(), inverse: true, data: ['河南省', '山东省', '河北省', '辽宁省', '安徽省', '江苏省', '湖北省', '四川省', '广西', '江西'] },
+          series: [{
+            name: '月度产量',
+            type: 'bar',
+            barWidth: 10,
+            data: [58.72, 44.65, 31.58, 27.48, 18.83, 16.85, 14.62, 13.57, 11.24, 9.87],
+            label: { show: true, position: 'right', color: '#dceeff', fontSize: 10 },
+            itemStyle: {
+              borderRadius: [0, 5, 5, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: '#1e65d2' },
+                { offset: 1, color: '#69b7ff' }
+              ])
+            }
+          }]
+        });
+
+        renderMap();
+
+        makeChart('tradeBar', {
+          backgroundColor: 'transparent',
+          tooltip: tooltip(),
+          grid: { left: 38, right: 28, top: 6, bottom: 10 },
+          xAxis: { ...axisBase('value'), show: false },
+          yAxis: { ...axisBase(), inverse: true, data: ['山东', '河南', '河北', '江苏', '广东', '安徽', '湖北', '四川', '辽宁', '江西'] },
+          series: [{
+            name: '分省交易量',
+            type: 'bar',
+            barWidth: 8,
+            data: [856, 742, 612, 486, 385, 352, 298, 287, 276, 258],
+            label: { show: true, position: 'right', color: '#d8efff', fontSize: 10 },
+            itemStyle: {
+              borderRadius: [0, 4, 4, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: '#1e65d2' },
+                { offset: 1, color: '#64b8ff' }
+              ])
+            }
+          }]
+        });
+
+        makeChart('priceRank', {
+          backgroundColor: 'transparent',
+          tooltip: tooltip(),
+          grid: { left: 62, right: 26, top: 7, bottom: 8 },
+          xAxis: { ...axisBase('value'), min: 5.1, max: 5.8, show: false },
+          yAxis: { ...axisBase(), inverse: true, data: ['山东省', '河南省', '江苏省', '河北省', '安徽省', '湖北省', '广东省', '浙江省', '四川省', '辽宁省'] },
+          series: [{
+            name: '省均价',
+            type: 'bar',
+            barWidth: 5,
+            data: [5.68, 5.55, 5.50, 5.40, 5.38, 5.36, 5.35, 5.32, 5.28, 5.20],
+            label: { show: true, position: 'right', color: '#d8efff', fontSize: 10, formatter: '{c}' },
+            itemStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: 'rgba(89,170,255,.18)' },
+                { offset: 1, color: '#9fd7ff' }
+              ])
+            },
+            encode: { x: 0, y: 1 }
+          }]
+        });
+
+        makeChart('diffMatrix', {
+          backgroundColor: 'transparent',
+          tooltip: tooltip('item'),
+          grid: { left: 40, right: 4, top: 6, bottom: 20 },
+          xAxis: { ...axisBase(), data: ['华北', '东北', '华东', '华中', '华南', '西南', '西北'] },
+          yAxis: { ...axisBase(), data: ['西北', '西南', '华南', '华中', '华东', '东北', '华北'] },
+          visualMap: { show: false, min: -0.4, max: 0.42, inRange: { color: ['#0d5c79', '#12385a', '#ffd34d', '#ff5a46'] } },
+          series: [{
+            name: '价差',
+            type: 'heatmap',
+            data: [
+              [0, 0, -0.26], [1, 0, -0.14], [2, 0, 0.09], [3, 0, 0.05], [4, 0, -0.24], [5, 0, -0.13], [6, 0, -0.09],
+              [0, 1, -0.18], [1, 1, -0.05], [2, 1, 0.17], [3, 1, 0.12], [4, 1, 0.24], [5, 1, 0.00], [6, 1, 0.09],
+              [0, 2, -0.28], [1, 2, 0.15], [2, 2, -0.05], [3, 2, -0.13], [4, 2, -0.12], [5, 2, -0.03], [6, 2, 0.03],
+              [0, 3, -0.35], [1, 3, -0.22], [2, 3, 0.00], [3, 3, 0.05], [4, 3, 0.05], [5, 3, -0.17], [6, 3, -0.09],
+              [0, 4, -0.12], [1, 4, 0.00], [2, 4, 0.22], [3, 4, 0.15], [4, 4, 0.30], [5, 4, 0.05], [6, 4, 0.14],
+              [0, 5, 0.00], [1, 5, 0.12], [2, 5, 0.35], [3, 5, 0.28], [4, 5, 0.42], [5, 5, 0.18], [6, 5, 0.26],
+              [0, 6, -0.10], [1, 6, 0.00], [2, 6, 0.22], [3, 6, 0.15], [4, 6, 0.30], [5, 6, 0.05], [6, 6, 0.14]
+            ],
+            label: { show: true, color: '#f3fbff', fontSize: 9 },
+            itemStyle: { borderColor: 'rgba(10, 43, 76, .72)', borderWidth: 1 }
+          }]
+        });
+
+        makeChart('tradeTrend', smallLineOption([
+          lineSeries('北方-南方', [1.55, 1.42, 1.62, 1.50, 1.70, 1.83], palette.red),
+          lineSeries('上海-河南', [0.72, 0.88, 0.94, 0.82, 1.24, 1.12], '#5eead4'),
+          lineSeries('广东-河南', [0.14, 0.21, 0.30, 0.16, 0.24, 0.20], palette.yellow),
+          lineSeries('西南-华东', [-0.72, -0.54, -0.36, -0.48, -0.60, -0.50], palette.cyan)
+        ], ['4-23', '4-30', '5-7', '5-14', '5-21', '5-23']));
+
+        makeChart('regionNorth', regionLineOption([4.9, 5.1, 5.35, 5.42, 5.62], palette.cyan));
+        makeChart('regionNortheast', regionLineOption([5.0, 5.05, 5.08, 5.18, 5.29], '#a8e864'));
+        makeChart('regionEast', regionLineOption([5.3, 5.35, 5.45, 5.68, 5.76], palette.yellow));
+        makeChart('regionCentral', regionLineOption([4.9, 5.0, 5.18, 5.32, 5.41], '#5eead4'));
+        makeChart('regionSouth', regionLineOption([5.0, 5.06, 5.20, 5.38, 5.33], palette.purple));
+        makeChart('nationalPrice', regionLineOption([3.8, 4.2, 4.9, 5.3, 5.48], palette.cyan));
+      }
+
+      function renderMap() {
+        const geo = window.CHINA_GEOJSON;
+        if (!geo || !geo.features) {
+          document.getElementById('chinaMap').innerHTML = '<div style="padding:40px;color:#9ec5e2;">地图数据未加载</div>';
+          return;
+        }
+        echarts.registerMap('china-region03', geo);
+        const values = [58, 60, 82, 66, 91, 88, 68, 72, 70, 86, 94, 97, 74, 76, 69, 78, 84, 75, 62, 57, 53, 50, 48, 46, 42, 40, 52, 55, 45, 38, 34, 51, 36, 35, 30];
+        const mapData = geo.features.map((feature, index) => ({
+          name: feature.properties.name,
+          value: values[index % values.length]
+        }));
+        const centers = {
+          河南: [113.65, 34.76],
+          四川: [104.06, 30.67],
+          广东: [113.27, 23.13],
+          山东: [117.0, 36.65],
+          北京: [116.4, 39.9],
+          上海: [121.47, 31.23],
+          江苏: [118.78, 32.04],
+          浙江: [120.15, 30.28],
+          辽宁: [123.43, 41.8],
+          吉林: [125.32, 43.9],
+          黑龙江: [126.64, 45.76],
+          湖北: [114.3, 30.59],
+          湖南: [112.98, 28.19],
+          陕西: [108.95, 34.27],
+          甘肃: [103.83, 36.06],
+          新疆: [87.62, 43.82],
+          云南: [102.71, 25.04],
+          广西: [108.32, 22.82],
+          海南: [110.35, 20.02]
+        };
+        const flows = [
+          ['河南', '北京'], ['河南', '上海'], ['河南', '辽宁'], ['河南', '吉林'], ['河南', '黑龙江'],
+          ['河南', '江苏'], ['河南', '浙江'], ['河南', '广东'], ['四川', '陕西'], ['四川', '甘肃'],
+          ['四川', '湖北'], ['四川', '湖南'], ['四川', '云南'], ['广东', '上海'], ['广东', '广西'], ['广东', '海南']
+        ].map(([from, to]) => ({ fromName: from, toName: to, coords: [centers[from], centers[to]], value: Math.round(Math.random() * 100 + 200) }));
+        const chart = makeChart('chinaMap', {
+          backgroundColor: 'transparent',
+          tooltip: {
+            ...tooltip('item'),
+            formatter(params) {
+              if (params.seriesType === 'lines') return `${params.data.fromName} → ${params.data.toName}<br/>调拨热度：${params.data.value}`;
+              if (params.seriesType === 'effectScatter') return `${params.name}<br/>交易节点活跃`;
+              return `区域热度：${params.value || '-'}`;
+            }
+          },
+          visualMap: {
+            show: false,
+            min: 30,
+            max: 100,
+            inRange: { color: ['#1766b4', '#1f9fdf', '#f2ca53', '#f36b32', '#d82d2b'] }
+          },
+          geo: {
+            map: 'china-region03',
+            roam: false,
+            layoutCenter: ['50%', '52%'],
+            layoutSize: '96%',
+            itemStyle: {
+              areaColor: '#1b74bd',
+              borderColor: 'rgba(195, 239, 255, .75)',
+              borderWidth: 1,
+              shadowColor: 'rgba(60, 210, 255, .7)',
+              shadowBlur: 12
+            },
+            emphasis: {
+              label: { show: false },
+              itemStyle: { areaColor: '#ffd34d', borderColor: '#fff8c7', shadowBlur: 24 }
+            }
+          },
+          series: [
+            {
+              name: '价格热度',
+              type: 'map',
+              map: 'china-region03',
+              geoIndex: 0,
+              data: mapData,
+              z: 1,
+              label: { show: false },
+              emphasis: { label: { show: false } }
+            },
+            {
+              name: '调拨流向',
+              type: 'lines',
+              coordinateSystem: 'geo',
+              z: 3,
+              effect: { show: true, period: 4, trailLength: .18, symbol: 'arrow', symbolSize: 7, color: '#fff7b8' },
+              lineStyle: {
+                color: (params) => params.data.fromName === '河南' ? '#ffd34d' : '#61e8ff',
+                width: 1.8,
+                opacity: .86,
+                curveness: .24,
+                shadowBlur: 10
+              },
+              data: flows
+            },
+            {
+              name: '主产区',
+              type: 'effectScatter',
+              coordinateSystem: 'geo',
+              z: 5,
+              rippleEffect: { brushType: 'stroke', scale: 4 },
+              symbolSize: (val) => val[2],
+              label: { show: true, formatter: '{b}', position: 'right', color: '#fff', fontSize: 13, fontWeight: 800, textShadowColor: '#001122', textShadowBlur: 6 },
+              itemStyle: { color: '#ff342a', shadowBlur: 16, shadowColor: '#ff342a' },
+              data: [
+                { name: '河南', value: [...centers.河南, 18] },
+                { name: '四川', value: [...centers.四川, 17] },
+                { name: '广东', value: [...centers.广东, 16] }
+              ]
+            },
+            {
+              name: '销区',
+              type: 'effectScatter',
+              coordinateSystem: 'geo',
+              z: 5,
+              rippleEffect: { brushType: 'stroke', scale: 3 },
+              symbolSize: 8,
+              label: { show: true, formatter: '{b}', position: 'right', color: '#e9f8ff', fontSize: 12, fontWeight: 700, textShadowColor: '#001122', textShadowBlur: 6 },
+              itemStyle: { color: '#49dfff', shadowBlur: 14, shadowColor: '#49dfff' },
+              data: ['北京', '上海', '江苏', '浙江', '辽宁', '吉林', '黑龙江', '湖北', '湖南', '陕西', '甘肃', '新疆', '云南', '广西', '海南'].map((name) => ({ name, value: [...centers[name], 8] }))
+            }
+          ]
+        });
+        chart.dispatchAction({ type: 'highlight', seriesIndex: 2, dataIndex: 0 });
+      }
+
+      function bindInteractions() {
+        document.querySelectorAll('.metric-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.metric-card').forEach((item) => item.classList.remove('is-active'));
+            card.classList.add('is-active');
+            const target = card.dataset.focus;
+            document.querySelectorAll('.panel').forEach((panel) => panel.classList.remove('is-focus'));
+            document.querySelectorAll(`[data-panel="${target}"]`).forEach((panel) => panel.classList.add('is-focus'));
+            showToast(`${card.querySelector('.metric-name').textContent} 已联动到对应面板`);
+          });
+        });
+
+        document.querySelectorAll('.warning-table tbody tr').forEach((row) => {
+          row.addEventListener('click', () => {
+            document.querySelectorAll('.warning-table tbody tr').forEach((item) => item.classList.remove('is-active'));
+            row.classList.add('is-active');
+            showToast(`预警已定位：${row.children[1].textContent}`);
+          });
+        });
+
+        document.querySelectorAll('.region-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.region-card').forEach((item) => item.classList.remove('is-active'));
+            card.classList.add('is-active');
+            showToast(`${card.dataset.regionCard}价格趋势已选中`);
+          });
+        });
+
+        window.addEventListener('keydown', (event) => {
+          if (event.key === '1') document.querySelector('[data-focus="supply"]').click();
+          if (event.key === '2') document.querySelector('[data-focus="map"]').click();
+          if (event.key === '3') document.querySelector('[data-focus="trade"]').click();
+        });
+      }
+
+      renderCharts();
+      bindInteractions();
+      fitStage();
+      window.addEventListener('resize', fitStage);
+    })();
+  </script>
+</body>
+</html>

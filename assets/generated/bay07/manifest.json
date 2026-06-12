@@ -1,0 +1,141 @@
+{
+  "screen": "07",
+  "name": "Greater Bay Area supply production sales trend",
+  "icons": [
+    {
+      "file": "assets/generated/bay07/icons/bay07-metric-self-sufficiency.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "self sufficiency"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-metric-daily-supply.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "daily supply"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-metric-daily-consumption.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "daily consumption"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-metric-inventory-days.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "inventory days"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-metric-deficit.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "future deficit"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-metric-contract.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "contract rate"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-channel-supermarket.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "supermarket"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-channel-restaurant.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "restaurant"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-channel-community.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "community"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-channel-ecommerce.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "ecommerce"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-map-city-green.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "city green"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-map-city-purple.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "city purple"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-flow-main-arrow.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "main flow"
+    },
+    {
+      "file": "assets/generated/bay07/icons/bay07-flow-secondary-arrow.png",
+      "width": 256,
+      "height": 256,
+      "type": "transparent-png-icon",
+      "label": "secondary flow"
+    }
+  ],
+  "backgrounds": [
+    {
+      "file": "assets/generated/bay07/backgrounds/bay07-bg-page-tech.png",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "file": "assets/generated/bay07/backgrounds/bay07-bg-title-frame.png",
+      "width": 920,
+      "height": 86
+    },
+    {
+      "file": "assets/generated/bay07/backgrounds/bay07-bg-panel-frame.png",
+      "width": 520,
+      "height": 320
+    },
+    {
+      "file": "assets/generated/bay07/backgrounds/bay07-bg-table-panel.png",
+      "width": 510,
+      "height": 220
+    },
+    {
+      "file": "assets/generated/bay07/backgrounds/bay07-bg-metric-card.png",
+      "width": 270,
+      "height": 72
+    },
+    {
+      "file": "assets/generated/bay07/backgrounds/bay07-bg-map-panel-tech.png",
+      "width": 730,
+      "height": 535
+    }
+  ],
+  "preview": {
+    "file": "assets/generated/bay07/preview/bay07-icon-contact-sheet.png",
+    "width": 960,
+    "height": 540
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "generatedAt": "2026-06-11T23:46:09.971Z",
+  "sourcePrototype": "assets/images/04-品类品种指数.png",
+  "note": "New v2 assets. File names are unique and do not overwrite category04 assets.",
+  "assets": [
+    {
+      "file": "icons/cat04v2-metric-trade-amount.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "top metric trade amount icon"
+    },
+    {
+      "file": "icons/cat04v2-metric-brand-share.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "top metric brand share shield icon"
+    },
+    {
+      "file": "icons/cat04v2-metric-function-growth.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "top metric function growth chart icon"
+    },
+    {
+      "file": "icons/cat04v2-metric-edible-premium.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "top metric edible premium golden egg icon"
+    },
+    {
+      "file": "icons/cat04v2-metric-egg-product-volume.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "top metric egg product volume cube icon"
+    },
+    {
+      "file": "icons/cat04v2-metric-new-products.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "top metric new products badge icon"
+    },
+    {
+      "file": "icons/cat04v2-node-chicken.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "orbit node chicken icon"
+    },
+    {
+      "file": "icons/cat04v2-node-duck.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "orbit node duck icon"
+    },
+    {
+      "file": "icons/cat04v2-node-goose.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "orbit node goose icon"
+    },
+    {
+      "file": "icons/cat04v2-node-quail-eggs.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "orbit node quail eggs icon"
+    },
+    {
+      "file": "icons/cat04v2-node-liquid-egg.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "orbit node liquid egg bottle icon"
+    },
+    {
+      "file": "icons/cat04v2-node-egg-powder.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "orbit node egg powder bowl icon"
+    },
+    {
+      "file": "icons/cat04v2-node-core-egg.png",
+      "width": 320,
+      "height": 320,
+      "type": "icon-transparent-png",
+      "label": "center core egg icon"
+    },
+    {
+      "file": "icons/cat04v2-type-ordinary-egg.png",
+      "width": 192,
+      "height": 192,
+      "type": "icon-transparent-png",
+      "label": "center sector ordinary egg icon"
+    },
+    {
+      "file": "icons/cat04v2-type-brand-egg.png",
+      "width": 192,
+      "height": 192,
+      "type": "icon-transparent-png",
+      "label": "center sector brand egg icon"
+    },
+    {
+      "file": "icons/cat04v2-type-function-egg.png",
+      "width": 192,
+      "height": 192,
+      "type": "icon-transparent-png",
+      "label": "center sector function egg icon"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-title-frame.png",
+      "width": 1360,
+      "height": 144,
+      "type": "background-png",
+      "label": "header title cyan frame"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-metric-card.png",
+      "width": 640,
+      "height": 172,
+      "type": "background-png",
+      "label": "metric card luminous background"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-panel-frame.png",
+      "width": 960,
+      "height": 520,
+      "type": "background-png",
+      "label": "chart panel luminous frame"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-center-system.png",
+      "width": 1860,
+      "height": 940,
+      "type": "background-png",
+      "label": "center system panel background"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-orbit-rings.png",
+      "width": 1520,
+      "height": 920,
+      "type": "background-png",
+      "label": "transparent orbital rings for category system"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-core-glow.png",
+      "width": 720,
+      "height": 600,
+      "type": "background-png",
+      "label": "transparent center core glow"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-product-card.png",
+      "width": 300,
+      "height": 360,
+      "type": "background-png",
+      "label": "new product card background"
+    },
+    {
+      "file": "backgrounds/cat04v2-bg-page-tech.png",
+      "width": 3344,
+      "height": 1882,
+      "type": "background-png",
+      "label": "full page dark tech background"
+    },
+    {
+      "file": "preview/cat04v2-icon-contact-sheet.png",
+      "width": 2112,
+      "height": 1016,
+      "type": "background-png",
+      "label": "generated icon contact sheet"
+    }
+  ]
+}

@@ -1,0 +1,1742 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据要素运营</title>
+  <style>
+    /* chart-crosshair coordinate-chart pointermove --cross-x --cross-y */
+    :root {
+      --screen-w: 1672;
+      --screen-h: 941;
+      --screen-scale: 1;
+      --bg: #001124;
+      --panel: rgba(3, 24, 55, .86);
+      --panel-2: rgba(6, 42, 83, .78);
+      --line: #118de4;
+      --line-soft: rgba(65, 204, 255, .42);
+      --cyan: #43e8ff;
+      --cyan-2: #77f5ff;
+      --blue: #247cff;
+      --text: #e7f8ff;
+      --muted: #91b9d7;
+      --green: #64eda1;
+      --yellow: #ffd15c;
+      --orange: #ff914d;
+      --red: #ff674f;
+      --shadow: 0 0 18px rgba(0, 164, 255, .32), inset 0 0 24px rgba(35, 184, 255, .1);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000813;
+      color: var(--text);
+    }
+
+    body {
+      font-size: 14px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(0, 143, 255, .26), transparent 36%),
+        #000813;
+    }
+
+    .screen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--screen-w) * 1px);
+      height: calc(var(--screen-h) * 1px);
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--screen-scale));
+      transform-origin: center;
+      background:
+        linear-gradient(180deg, rgba(0, 9, 24, .06), rgba(0, 9, 24, .34)),
+        url("../assets/generated/data10/backgrounds/data10-bg-page-tech.png") center / cover no-repeat,
+        var(--bg);
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .screen::before {
+      background:
+        linear-gradient(90deg, rgba(67, 232, 255, .08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(67, 232, 255, .05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity: .22;
+      mask-image: radial-gradient(circle at 50% 48%, #000 0 52%, transparent 84%);
+    }
+
+    .screen::after {
+      background:
+        radial-gradient(circle at 50% -2%, rgba(69, 196, 255, .35), transparent 17%),
+        radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 2, 12, .68) 100%);
+    }
+
+    .top,
+    .metric-strip,
+    .panel,
+    .footer,
+    .toast {
+      position: absolute;
+      z-index: 1;
+    }
+
+    .top {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 54px;
+      display: grid;
+      grid-template-columns: 480px 1fr 430px;
+      align-items: start;
+      padding: 8px 13px 0;
+    }
+
+    .brand {
+      color: #f1fbff;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 36px;
+      text-shadow: 0 0 12px rgba(116, 227, 255, .72);
+      white-space: nowrap;
+    }
+
+    .title-frame {
+      position: relative;
+      height: 54px;
+      display: grid;
+      place-items: start center;
+      background: url("../assets/generated/data10/backgrounds/data10-bg-title-frame.png") center top / 770px 84px no-repeat;
+    }
+
+    .title-frame h1 {
+      margin: 0;
+      padding-top: 0;
+      color: #fff;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 46px;
+      text-shadow: 0 0 9px rgba(255, 255, 255, .9), 0 0 22px rgba(77, 216, 255, .82);
+      white-space: nowrap;
+    }
+
+    .timebox {
+      display: grid;
+      justify-items: end;
+      gap: 2px;
+      padding-top: 2px;
+      color: #e7f1ff;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(77, 216, 255, .36);
+    }
+
+    .date-line {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .clock {
+      color: #fff;
+      font-size: 23px;
+      font-family: "Bahnschrift", "DIN Alternate", "Arial", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sync-line {
+      color: #89a9c3;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .sync-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 12px;
+      color: #60ef9c;
+      font-weight: 800;
+    }
+
+    .sync-ok::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .metric-strip {
+      left: 9px;
+      top: 54px;
+      width: 1654px;
+      height: 72px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0;
+      border: 1px solid rgba(34, 145, 233, .8);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(5, 37, 76, .88), rgba(1, 18, 42, .93)),
+        url("../assets/generated/data10/backgrounds/data10-bg-metric-card.png") center / 310px 130px repeat-x;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      align-items: center;
+      min-width: 0;
+      padding: 8px 18px 8px 16px;
+      border: 0;
+      border-right: 1px solid rgba(51, 149, 232, .36);
+      color: inherit;
+      text-align: left;
+      background: transparent;
+      cursor: pointer;
+      transition: background .18s ease, box-shadow .18s ease;
+    }
+
+    .metric-card:last-child {
+      border-right: 0;
+    }
+
+    .metric-card:hover,
+    .metric-card.is-flash {
+      background: rgba(42, 176, 255, .08);
+      box-shadow: inset 0 0 24px rgba(67, 232, 255, .12);
+    }
+
+    .metric-icon {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(67, 232, 255, .58));
+    }
+
+    .metric-title {
+      color: #c7e9ff;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 18px;
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+      color: #fff;
+      font-family: "Bahnschrift", "DIN Alternate", "Arial", sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 26px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .metric-value small {
+      color: #cfeeff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric-delta {
+      margin-top: 3px;
+      color: #a7c2d9;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .metric-delta b {
+      margin-left: 6px;
+      color: var(--orange);
+      font-weight: 900;
+    }
+
+    .metric-delta .up {
+      color: var(--green);
+    }
+
+    .panel {
+      border: 1px solid rgba(28, 142, 229, .76);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(3, 26, 58, .82), rgba(1, 15, 36, .92)),
+        url("../assets/generated/data10/backgrounds/data10-bg-panel-frame.png") center / 100% 100% no-repeat;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      height: 29px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 17px;
+      border-bottom: 1px solid rgba(76, 190, 255, .18);
+      background: linear-gradient(90deg, rgba(23, 112, 197, .38), rgba(2, 20, 48, .06));
+    }
+
+    .panel-title {
+      color: #bdefff;
+      font-size: 16px;
+      font-weight: 900;
+      text-shadow: 0 0 9px rgba(67, 232, 255, .58);
+      white-space: nowrap;
+    }
+
+    .more-btn {
+      min-width: 52px;
+      height: 23px;
+      border: 0;
+      color: #b9ddf6;
+      font-size: 12px;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .more-btn:hover {
+      color: #fff;
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    .panel-body {
+      height: calc(100% - 29px);
+      padding: 8px;
+      min-height: 0;
+    }
+
+    .catalog-panel { left: 9px; top: 134px; width: 403px; height: 377px; }
+    .top10-panel { left: 9px; top: 519px; width: 403px; height: 195px; }
+    .heatmap-panel { left: 9px; top: 722px; width: 403px; height: 177px; }
+    .flow-panel { left: 420px; top: 134px; width: 750px; height: 377px; }
+    .quality-panel { left: 420px; top: 519px; width: 750px; height: 195px; }
+    .exchange-panel { left: 420px; top: 722px; width: 400px; height: 177px; }
+    .revenue-panel { left: 830px; top: 722px; width: 340px; height: 177px; }
+    .commercial-panel { left: 1180px; top: 134px; width: 482px; height: 357px; }
+    .audit-panel { left: 1180px; top: 499px; width: 482px; height: 211px; }
+    .asset-panel { left: 1180px; top: 722px; width: 482px; height: 177px; }
+
+    .catalog-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .catalog-item {
+      height: 60px;
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      padding: 5px 9px 5px 6px;
+      color: inherit;
+      text-align: left;
+      border: 1px solid rgba(42, 149, 231, .45);
+      border-radius: 5px;
+      background: linear-gradient(90deg, rgba(11, 63, 118, .74), rgba(5, 33, 74, .64));
+      box-shadow: inset 0 0 12px rgba(42, 176, 255, .08);
+      cursor: pointer;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .catalog-item:hover,
+    .catalog-item.is-active {
+      border-color: rgba(88, 230, 255, .92);
+      box-shadow: 0 0 14px rgba(67, 232, 255, .25), inset 0 0 20px rgba(67, 232, 255, .12);
+      transform: translateX(2px);
+    }
+
+    .catalog-item img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 7px rgba(67, 232, 255, .55));
+    }
+
+    .catalog-main {
+      min-width: 0;
+    }
+
+    .catalog-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .catalog-name {
+      flex: 1;
+      overflow: hidden;
+      color: #e9fbff;
+      font-size: 14px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag {
+      height: 18px;
+      padding: 0 5px;
+      color: #a8d2ef;
+      font-size: 10px;
+      line-height: 16px;
+      border: 1px solid rgba(93, 182, 255, .36);
+      border-radius: 3px;
+      background: rgba(7, 40, 82, .72);
+      white-space: nowrap;
+    }
+
+    .tag.green {
+      color: #8cf3a9;
+      border-color: rgba(100, 237, 161, .42);
+    }
+
+    .tag.gold {
+      color: #ffd15c;
+      border-color: rgba(255, 209, 92, .52);
+    }
+
+    .catalog-desc {
+      overflow: hidden;
+      margin-top: 2px;
+      color: #88a9c7;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .catalog-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+      color: #a9c7df;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .catalog-stats b {
+      color: #5fe8ff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      table-layout: fixed;
+    }
+
+    .rank-table th,
+    .rank-table td {
+      height: 13px;
+      overflow: hidden;
+      padding: 0 6px;
+      border-bottom: 1px solid rgba(81, 154, 222, .13);
+      color: #cde5f7;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-table th {
+      color: #87b9da;
+      font-weight: 800;
+      background: rgba(43, 122, 211, .18);
+    }
+
+    .rank-table td:first-child {
+      width: 32px;
+      color: #ffd15c;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .rank-table td:nth-child(3),
+    .rank-table td:nth-child(4) {
+      color: #eaf8ff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      text-align: right;
+    }
+
+    .top10-panel .panel-body {
+      padding: 5px 8px;
+    }
+
+    .chart {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .coordinate-chart {
+      cursor: crosshair;
+    }
+
+    .flow-wrap {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(40, 172, 255, .2), transparent 31%),
+        radial-gradient(circle at 50% 52%, rgba(21, 71, 150, .12), transparent 46%);
+    }
+
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .flow-svg path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 9 12;
+      animation: flowDash 2.7s linear infinite;
+    }
+
+    .flow-svg .ghost {
+      stroke: rgba(67, 232, 255, .16);
+      stroke-width: 10;
+      stroke-dasharray: none;
+      animation: none;
+      filter: blur(1px);
+    }
+
+    .flow-svg .main {
+      stroke: rgba(82, 228, 255, .92);
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 5px rgba(67, 232, 255, .9));
+    }
+
+    .flow-card {
+      position: absolute;
+      z-index: 3;
+      width: 178px;
+      height: 54px;
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px 4px 6px;
+      color: inherit;
+      text-align: left;
+      border: 1px solid rgba(72, 192, 255, .62);
+      border-radius: 6px;
+      background:
+        linear-gradient(90deg, rgba(8, 67, 130, .88), rgba(4, 35, 80, .78)),
+        url("../assets/generated/data10/backgrounds/data10-bg-node-card.png") center / 100% 100% no-repeat;
+      box-shadow: 0 0 12px rgba(67, 232, 255, .24), inset 0 0 18px rgba(67, 232, 255, .09);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .flow-card:hover,
+    .flow-card.is-active {
+      border-color: rgba(126, 246, 255, .98);
+      box-shadow: 0 0 20px rgba(67, 232, 255, .42), inset 0 0 20px rgba(67, 232, 255, .15);
+      transform: translateY(-1px);
+    }
+
+    .flow-card img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 7px rgba(67, 232, 255, .65));
+    }
+
+    .flow-card strong {
+      display: block;
+      color: #effcff;
+      font-size: 15px;
+      line-height: 17px;
+      white-space: nowrap;
+    }
+
+    .flow-card span {
+      display: block;
+      margin-top: 2px;
+      color: #9fc4df;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .flow-card b {
+      color: var(--green);
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    .flow-left-1 { left: 6px; top: 46px; }
+    .flow-left-2 { left: 6px; top: 104px; }
+    .flow-left-3 { left: 6px; top: 162px; }
+    .flow-left-4 { left: 6px; top: 220px; }
+    .flow-left-5 { left: 6px; top: 278px; }
+    .flow-right-1 { right: 10px; top: 5px; }
+    .flow-right-2 { right: 10px; top: 62px; }
+    .flow-right-3 { right: 10px; top: 119px; }
+    .flow-right-4 { right: 10px; top: 176px; }
+    .flow-right-5 { right: 10px; top: 233px; }
+    .flow-right-6 { right: 10px; top: 290px; }
+
+    .core-orbit {
+      position: absolute;
+      left: 190px;
+      top: 45px;
+      z-index: 2;
+      width: 365px;
+      height: 250px;
+      background: url("../assets/generated/data10/backgrounds/data10-bg-core-orbit.png") center / 100% 100% no-repeat;
+      pointer-events: none;
+    }
+
+    .core-hub {
+      position: absolute;
+      left: 306px;
+      top: 118px;
+      z-index: 4;
+      width: 138px;
+      height: 138px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(80, 213, 255, .68);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(31, 145, 245, .44), rgba(2, 19, 47, .88) 68%);
+      box-shadow: 0 0 28px rgba(67, 232, 255, .45), inset 0 0 26px rgba(67, 232, 255, .16);
+    }
+
+    .core-hub img {
+      position: absolute;
+      top: 14px;
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(67, 232, 255, .7));
+    }
+
+    .core-title {
+      position: absolute;
+      bottom: 26px;
+      width: 96px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 22px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(255, 255, 255, .7), 0 0 16px rgba(67, 232, 255, .72);
+    }
+
+    .center-stats {
+      position: absolute;
+      left: 245px;
+      bottom: 29px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(3, 94px);
+      gap: 8px;
+      color: #9ec5e8;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .center-stats span {
+      display: block;
+      font-size: 11px;
+    }
+
+    .center-stats b {
+      color: var(--green);
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .quality-grid {
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .gauge-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 100%;
+      gap: 8px;
+    }
+
+    .gauge-card {
+      position: relative;
+      min-width: 0;
+      border-right: 1px solid rgba(68, 157, 232, .18);
+    }
+
+    .gauge-card:last-child {
+      border-right: 0;
+    }
+
+    .gauge-chart {
+      height: 110px;
+    }
+
+    .gauge-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      color: #aecfe6;
+      font-size: 12px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .gauge-label b {
+      margin-left: 6px;
+      color: var(--green);
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+    }
+
+    .warning-list {
+      display: grid;
+      gap: 4px;
+      padding: 3px 0;
+    }
+
+    .warning-item {
+      display: grid;
+      grid-template-columns: 18px 82px 1fr;
+      align-items: center;
+      height: 25px;
+      padding: 0 8px;
+      border-radius: 3px;
+      color: #b9d7ec;
+      font-size: 10px;
+      background: linear-gradient(90deg, rgba(20, 89, 151, .42), rgba(7, 37, 77, .34));
+      white-space: nowrap;
+    }
+
+    .warning-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 10px var(--orange);
+    }
+
+    .warning-item b {
+      color: #ffbd64;
+      font-size: 12px;
+    }
+
+    .exchange-flow {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      height: 100%;
+      padding-top: 10px;
+    }
+
+    .exchange-flow::before {
+      content: "";
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 41px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(67, 232, 255, .9), transparent);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .step-card {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      color: #cde9fb;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .step-card img {
+      z-index: 2;
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      background: rgba(5, 41, 87, .6);
+      border: 1px solid rgba(83, 213, 255, .48);
+      border-radius: 5px;
+      filter: drop-shadow(0 0 7px rgba(67, 232, 255, .55));
+    }
+
+    .step-card strong {
+      color: #e9fbff;
+      font-size: 13px;
+    }
+
+    .step-card span {
+      color: #8fb4d0;
+      font-size: 11px;
+    }
+
+    .step-card b {
+      color: var(--cyan);
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+    }
+
+    .commercial-grid {
+      display: grid;
+      grid-template-columns: 194px 1fr;
+      grid-template-rows: 182px 1fr;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .sub-block {
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid rgba(50, 139, 218, .28);
+      border-radius: 4px;
+      background: rgba(2, 20, 48, .36);
+      overflow: hidden;
+    }
+
+    .sub-title {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      color: #bdefff;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .sub-title b {
+      color: var(--cyan);
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+    }
+
+    .client-row {
+      grid-column: 1 / 3;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 7px 4px 2px;
+    }
+
+    .client-card {
+      min-width: 0;
+      text-align: center;
+      border-right: 1px solid rgba(60, 145, 222, .22);
+    }
+
+    .client-card:last-child {
+      border-right: 0;
+    }
+
+    .client-chart {
+      width: 82px;
+      height: 70px;
+      margin: 0 auto;
+    }
+
+    .client-card strong {
+      display: block;
+      color: #a9cce4;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .client-card span {
+      display: block;
+      margin-top: 3px;
+      color: #58eaff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10px;
+    }
+
+    .audit-table th,
+    .audit-table td {
+      height: 17px;
+      overflow: hidden;
+      padding: 0 4px;
+      border-bottom: 1px solid rgba(82, 157, 222, .12);
+      color: #bdd8ed;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .audit-table th {
+      color: #88bddf;
+      background: rgba(43, 122, 211, .18);
+    }
+
+    .audit-table td:last-child {
+      color: var(--green);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .audit-table tbody tr {
+      cursor: pointer;
+      transition: background .16s ease;
+    }
+
+    .audit-table tbody tr:hover {
+      background: rgba(67, 232, 255, .08);
+    }
+
+    .security-list {
+      display: grid;
+      gap: 4px;
+      padding: 3px 0;
+    }
+
+    .security-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      align-items: center;
+      min-height: 30px;
+      color: #dcefff;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .security-item img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px rgba(67, 232, 255, .48));
+    }
+
+    .security-item b {
+      color: #f3fbff;
+      float: right;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 16px;
+    }
+
+    .security-item .ok {
+      color: var(--green);
+      font-size: 16px;
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+      height: 100%;
+    }
+
+    .asset-card {
+      min-width: 0;
+      padding: 8px 6px;
+      border: 1px solid rgba(50, 151, 236, .38);
+      border-radius: 5px;
+      color: inherit;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(10, 53, 101, .58), rgba(3, 24, 55, .58));
+      cursor: pointer;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .asset-card:hover,
+    .asset-card.is-active {
+      border-color: rgba(93, 233, 255, .88);
+      box-shadow: inset 0 0 16px rgba(67, 232, 255, .13), 0 0 12px rgba(67, 232, 255, .2);
+    }
+
+    .asset-card span {
+      display: block;
+      overflow: hidden;
+      color: #a7c5dd;
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .asset-card strong {
+      display: block;
+      margin-top: 4px;
+      color: #58eaff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 20px;
+      line-height: 22px;
+      white-space: nowrap;
+    }
+
+    .asset-card em {
+      display: block;
+      margin-top: 2px;
+      color: var(--green);
+      font-size: 11px;
+      font-style: normal;
+      white-space: nowrap;
+    }
+
+    .asset-card .warn {
+      color: var(--orange);
+    }
+
+    .exchange-flow .asset-card {
+      padding: 0;
+      border-color: rgba(50, 151, 236, .22);
+      background: rgba(3, 24, 55, .22);
+    }
+
+    .exchange-flow .step-card strong {
+      margin-top: 0;
+      color: #e9fbff;
+      font-size: 14px;
+      line-height: 16px;
+    }
+
+    .exchange-flow .step-card span {
+      margin-top: 0;
+      color: #8fb4d0;
+      font-size: 10px;
+      line-height: 13px;
+    }
+
+    .footer {
+      left: 0;
+      bottom: 8px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 20px;
+      color: #7898b2;
+      font-size: 12px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .footer-center {
+      color: #9fc8e4;
+      font-weight: 800;
+      text-shadow: 0 0 10px rgba(67, 232, 255, .35);
+    }
+
+    .toast {
+      left: 50%;
+      bottom: 34px;
+      z-index: 5;
+      max-width: 520px;
+      padding: 8px 14px;
+      color: #eaffff;
+      font-size: 13px;
+      border: 1px solid rgba(67, 232, 255, .48);
+      border-radius: 18px;
+      background: rgba(0, 18, 39, .88);
+      box-shadow: 0 0 18px rgba(67, 232, 255, .28);
+      opacity: 0;
+      transform: translate(-50%, 10px);
+      transition: opacity .18s ease, transform .18s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .html-crosshair {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .html-crosshair::before,
+    .html-crosshair::after {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(119, 245, 255, .86);
+      transition: opacity .12s ease;
+    }
+
+    .html-crosshair::before {
+      left: var(--cross-x, 50%);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+    }
+
+    .html-crosshair::after {
+      left: 0;
+      right: 0;
+      top: var(--cross-y, 50%);
+      height: 1px;
+    }
+
+    .html-crosshair.is-hovering::before,
+    .html-crosshair.is-hovering::after {
+      opacity: 1;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -120; }
+    }
+
+    @keyframes pulseNode {
+      0%, 100% { opacity: .65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="screen" aria-label="数据要素运营可交互大屏">
+      <header class="top">
+        <div class="brand">北峰蛋业蛋品行业指数展示平台</div>
+        <div class="title-frame"><h1>数 据 要 素 运 营</h1></div>
+        <div class="timebox">
+          <div class="date-line"><span id="dateText">2025年5月23日 星期五</span><span class="clock" id="clockText">10:30:45</span></div>
+          <div class="sync-line">数据更新时间：2025-05-23 10:30:00 <span class="sync-ok">数据正常</span></div>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="核心运营指标">
+        <button class="metric-card" type="button" data-toast="数据产品数较昨日新增 8 个">
+          <img class="metric-icon" src="../assets/generated/data10/icons/data10-kpi-products.png" alt="" />
+          <span><span class="metric-title">数据产品数</span><span class="metric-value">128 <small>个</small></span><span class="metric-delta">较昨日 <b>+8 个 ↑</b></span></span>
+        </button>
+        <button class="metric-card" type="button" data-toast="授权客户数同步至客户画像分布">
+          <img class="metric-icon" src="../assets/generated/data10/icons/data10-kpi-customers.png" alt="" />
+          <span><span class="metric-title">授权客户数</span><span class="metric-value">1,246 <small>家</small></span><span class="metric-delta">较昨日 <b>+37 家 ↑</b></span></span>
+        </button>
+        <button class="metric-card" type="button" data-toast="API 调用趋势图已刷新">
+          <img class="metric-icon" src="../assets/generated/data10/icons/data10-kpi-api.png" alt="" />
+          <span><span class="metric-title">API调用量</span><span class="metric-value">1,248.56 <small>万次</small></span><span class="metric-delta">较昨日 <b>+7.83% ↑</b></span></span>
+        </button>
+        <button class="metric-card" type="button" data-toast="数据产品收入进入本月收益榜">
+          <img class="metric-icon" src="../assets/generated/data10/icons/data10-kpi-income.png" alt="" />
+          <span><span class="metric-title">数据产品收入</span><span class="metric-value">2,356.78 <small>万元</small></span><span class="metric-delta">较昨日 <b>+6.42% ↑</b></span></span>
+        </button>
+        <button class="metric-card" type="button" data-toast="样本覆盖率质量校验通过">
+          <img class="metric-icon" src="../assets/generated/data10/icons/data10-kpi-coverage.png" alt="" />
+          <span><span class="metric-title">样本覆盖率</span><span class="metric-value">92.35 <small>%</small></span><span class="metric-delta">较昨日 <b class="up">+1.26pct ↑</b></span></span>
+        </button>
+        <button class="metric-card" type="button" data-toast="合规评分保持安全阈值以上">
+          <img class="metric-icon" src="../assets/generated/data10/icons/data10-kpi-compliance.png" alt="" />
+          <span><span class="metric-title">合规评分</span><span class="metric-value">98.3 <small>分</small></span><span class="metric-delta">较昨日 <b>+0.8 分 ↑</b></span></span>
+        </button>
+      </section>
+
+      <section class="panel catalog-panel">
+        <div class="panel-head"><div class="panel-title">数据产品目录</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <div class="catalog-list">
+            <button class="catalog-item is-active" type="button" data-index="0">
+              <img src="../assets/generated/data10/icons/data10-catalog-price.png" alt="" />
+              <span class="catalog-main">
+                <span class="catalog-row"><span class="catalog-name">全国蛋品价格指数数据集</span><span class="tag">价格指数</span><span class="tag">日更</span><span class="tag green">高价值</span></span>
+                <span class="catalog-desc">覆盖全国31省市蛋品价格、均价、价差等数据</span>
+                <span class="catalog-stats"><span>调用量 <b>356.21</b> 万次</span><span>收入 <b>652.18</b> 万元</span></span>
+              </span>
+            </button>
+            <button class="catalog-item" type="button" data-index="1">
+              <img src="../assets/generated/data10/icons/data10-catalog-supply.png" alt="" />
+              <span class="catalog-main">
+                <span class="catalog-row"><span class="catalog-name">蛋业供应链流转数据集</span><span class="tag">供应链</span><span class="tag">日更</span><span class="tag green">高价值</span></span>
+                <span class="catalog-desc">涵盖采购、生产、加工、流通全链条流转数据</span>
+                <span class="catalog-stats"><span>调用量 <b>241.35</b> 万次</span><span>收入 <b>512.67</b> 万元</span></span>
+              </span>
+            </button>
+            <button class="catalog-item" type="button" data-index="2">
+              <img src="../assets/generated/data10/icons/data10-catalog-cold-chain.png" alt="" />
+              <span class="catalog-main">
+                <span class="catalog-row"><span class="catalog-name">冷链履约数据集</span><span class="tag">物流</span><span class="tag">实时</span><span class="tag gold">核心</span></span>
+                <span class="catalog-desc">冷链运输轨迹、温控、签收、履约评分等数据</span>
+                <span class="catalog-stats"><span>调用量 <b>185.62</b> 万次</span><span>收入 <b>368.94</b> 万元</span></span>
+              </span>
+            </button>
+            <button class="catalog-item" type="button" data-index="3">
+              <img src="../assets/generated/data10/icons/data10-catalog-region.png" alt="" />
+              <span class="catalog-main">
+                <span class="catalog-row"><span class="catalog-name">区域消费趋势数据集</span><span class="tag">消费</span><span class="tag">周更</span><span class="tag gold">中价值</span></span>
+                <span class="catalog-desc">区域销量、客单价、消费偏好、渠道结构等数据</span>
+                <span class="catalog-stats"><span>调用量 <b>152.78</b> 万次</span><span>收入 <b>286.41</b> 万元</span></span>
+              </span>
+            </button>
+            <button class="catalog-item" type="button" data-index="4">
+              <img src="../assets/generated/data10/icons/data10-catalog-credit.png" alt="" />
+              <span class="catalog-main">
+                <span class="catalog-row"><span class="catalog-name">蛋业信用风控数据服务</span><span class="tag">风控</span><span class="tag">实时</span><span class="tag gold">高价值</span></span>
+                <span class="catalog-desc">企业信用画像、经营风险、违约概率评估等服务</span>
+                <span class="catalog-stats"><span>调用量 <b>112.60</b> 万次</span><span>收入 <b>245.31</b> 万元</span></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel top10-panel">
+        <div class="panel-head"><div class="panel-title">数据贡献主体TOP10</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <table class="rank-table" aria-label="数据贡献主体排名">
+            <thead><tr><th>排名</th><th>主体名称</th><th>数据条数（万条）</th><th>贡献占比</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>北京新龙地农产品股份有限公司</td><td>9,856</td><td>12.35%</td></tr>
+              <tr><td>2</td><td>上海农产品中心批发市场</td><td>8,742</td><td>10.97%</td></tr>
+              <tr><td>3</td><td>牧翔食品股份有限公司</td><td>7,652</td><td>9.58%</td></tr>
+              <tr><td>4</td><td>通氏食品集团股份有限公司</td><td>6,985</td><td>8.76%</td></tr>
+              <tr><td>5</td><td>正大集团（中国）</td><td>5,842</td><td>7.32%</td></tr>
+              <tr><td>6</td><td>中粮兴佳食品有限公司</td><td>5,126</td><td>6.43%</td></tr>
+              <tr><td>7</td><td>鲁康农牧集团股份有限公司</td><td>4,823</td><td>6.05%</td></tr>
+              <tr><td>8</td><td>圣农发展股份有限公司</td><td>4,356</td><td>5.46%</td></tr>
+              <tr><td>9</td><td>双胞胎（集团）股份有限公司</td><td>3,852</td><td>4.83%</td></tr>
+              <tr><td>10</td><td>广州市江南果菜批发市场</td><td>3,456</td><td>4.33%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel heatmap-panel">
+        <div class="panel-head"><div class="panel-title">数据质量分布热力图</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body html-crosshair coordinate-chart" id="qualityHeatmap"></div>
+      </section>
+
+      <section class="panel flow-panel">
+        <div class="panel-head"><div class="panel-title">数据要素流通与应用全景</div></div>
+        <div class="panel-body">
+          <div class="flow-wrap">
+            <svg class="flow-svg" viewBox="0 0 734 340" preserveAspectRatio="none" aria-hidden="true">
+              <path class="ghost" d="M185 70 C280 70 285 158 365 170" />
+              <path class="ghost" d="M185 128 C270 128 292 166 365 170" />
+              <path class="ghost" d="M185 186 C276 186 294 174 365 170" />
+              <path class="ghost" d="M185 244 C282 244 288 178 365 170" />
+              <path class="ghost" d="M185 302 C292 302 286 186 365 170" />
+              <path class="ghost" d="M365 170 C442 122 455 42 548 36" />
+              <path class="ghost" d="M365 170 C458 122 454 98 548 94" />
+              <path class="ghost" d="M365 170 C456 151 459 154 548 152" />
+              <path class="ghost" d="M365 170 C455 187 459 212 548 210" />
+              <path class="ghost" d="M365 170 C448 215 455 270 548 268" />
+              <path class="ghost" d="M365 170 C438 248 454 324 548 326" />
+              <path class="main" d="M185 70 C280 70 285 158 365 170" />
+              <path class="main" d="M185 128 C270 128 292 166 365 170" />
+              <path class="main" d="M185 186 C276 186 294 174 365 170" />
+              <path class="main" d="M185 244 C282 244 288 178 365 170" />
+              <path class="main" d="M185 302 C292 302 286 186 365 170" />
+              <path class="main" d="M365 170 C442 122 455 42 548 36" />
+              <path class="main" d="M365 170 C458 122 454 98 548 94" />
+              <path class="main" d="M365 170 C456 151 459 154 548 152" />
+              <path class="main" d="M365 170 C455 187 459 212 548 210" />
+              <path class="main" d="M365 170 C448 215 455 270 548 268" />
+              <path class="main" d="M365 170 C438 248 454 324 548 326" />
+            </svg>
+            <div class="core-orbit"></div>
+            <div class="core-hub">
+              <img src="../assets/generated/data10/icons/data10-core-data-hub.png" alt="" />
+              <div class="core-title">数据要素<br />运营中枢</div>
+            </div>
+            <button class="flow-card flow-left-1 is-active" type="button" data-flow="交易数据"><img src="../assets/generated/data10/icons/data10-flow-trade.png" alt="" /><span><strong>交易数据</strong><span>日新增 <b>2,156</b> 万条</span></span></button>
+            <button class="flow-card flow-left-2" type="button" data-flow="供应链数据"><img src="../assets/generated/data10/icons/data10-flow-supply.png" alt="" /><span><strong>供应链数据</strong><span>日新增 <b>1,785</b> 万条</span></span></button>
+            <button class="flow-card flow-left-3" type="button" data-flow="物流数据"><img src="../assets/generated/data10/icons/data10-flow-logistics.png" alt="" /><span><strong>物流数据</strong><span>日新增 <b>3,246</b> 万条</span></span></button>
+            <button class="flow-card flow-left-4" type="button" data-flow="质检数据"><img src="../assets/generated/data10/icons/data10-flow-quality.png" alt="" /><span><strong>质检数据</strong><span>日新增 <b>856</b> 万条</span></span></button>
+            <button class="flow-card flow-left-5" type="button" data-flow="消费数据"><img src="../assets/generated/data10/icons/data10-flow-consumer.png" alt="" /><span><strong>消费数据</strong><span>日新增 <b>4,538</b> 万条</span></span></button>
+            <button class="flow-card flow-right-1" type="button" data-flow="指数产品"><img src="../assets/generated/data10/icons/data10-output-index.png" alt="" /><span><strong>指数产品</strong><span>调用量 <b>356.21</b> 万次</span></span></button>
+            <button class="flow-card flow-right-2" type="button" data-flow="数据产品"><img src="../assets/generated/data10/icons/data10-output-data-product.png" alt="" /><span><strong>数据产品</strong><span>调用量 <b>812.45</b> 万次</span></span></button>
+            <button class="flow-card flow-right-3" type="button" data-flow="API服务"><img src="../assets/generated/data10/icons/data10-output-api-service.png" alt="" /><span><strong>API服务</strong><span>调用量 <b>1,248.56</b> 万次</span></span></button>
+            <button class="flow-card flow-right-4" type="button" data-flow="金融风控"><img src="../assets/generated/data10/icons/data10-output-risk.png" alt="" /><span><strong>金融风控</strong><span>服务量 <b>128.34</b> 万次</span></span></button>
+            <button class="flow-card flow-right-5" type="button" data-flow="政府监管"><img src="../assets/generated/data10/icons/data10-output-government.png" alt="" /><span><strong>政府监管</strong><span>服务量 <b>86.72</b> 万次</span></span></button>
+            <button class="flow-card flow-right-6" type="button" data-flow="科研服务"><img src="../assets/generated/data10/icons/data10-output-research.png" alt="" /><span><strong>科研服务</strong><span>服务量 <b>45.19</b> 万次</span></span></button>
+            <div class="center-stats">
+              <span>数据总量 <b>428.67 TB</b></span>
+              <span>日处理量 <b>12.58 TB</b></span>
+              <span>数据条数 <b>8,742 张</b></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel quality-panel">
+        <div class="panel-head"><div class="panel-title">数据质量评分 <span style="font-size:11px;color:#8fb4d0">（全量数据）</span></div></div>
+        <div class="panel-body">
+          <div class="quality-grid">
+            <div class="gauge-row">
+              <div class="gauge-card"><div class="gauge-chart chart" id="qualityGauge0"></div><div class="gauge-label">较昨日 <b>+0.6</b></div></div>
+              <div class="gauge-card"><div class="gauge-chart chart" id="qualityGauge1"></div><div class="gauge-label">较昨日 <b>+0.8</b></div></div>
+              <div class="gauge-card"><div class="gauge-chart chart" id="qualityGauge2"></div><div class="gauge-label">较昨日 <b>+0.5</b></div></div>
+            </div>
+            <div class="warning-list">
+              <div class="warning-item"><span class="warning-dot"></span><b>微明晰度集</b><span>数据同步分布，场景链路能效持续调高</span></div>
+              <div class="warning-item"><span class="warning-dot"></span><b>显明晰度集</b><span>数据暗码重排，监控延迟校验低峰</span></div>
+              <div class="warning-item"><span class="warning-dot"></span><b>强排序度集</b><span>异常广度提醒开启，免候限强公网同态</span></div>
+              <div class="warning-item"><span class="warning-dot"></span><b>致厚度集</b><span>数据期限短控轮廓，溯源环路证书提高</span></div>
+              <div class="warning-item"><span class="warning-dot"></span><b>致明晰度集</b><span>数据脱敏规则、消噪爬升、效能修复清单</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel exchange-panel">
+        <div class="panel-head"><div class="panel-title">数据交换与可信数据空间进度</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <div class="exchange-flow">
+            <button class="step-card asset-card is-active" type="button"><img src="../assets/generated/data10/icons/data10-workflow-access.png" alt="" /><strong>数据接入</strong><span>已接入 <b>128 个</b></span><span>覆盖率 <b>85.3%</b></span></button>
+            <button class="step-card asset-card" type="button"><img src="../assets/generated/data10/icons/data10-workflow-governance.png" alt="" /><strong>数据治理</strong><span>已治理 <b>1,245 张表</b></span><span>治理率 <b>92.6%</b></span></button>
+            <button class="step-card asset-card" type="button"><img src="../assets/generated/data10/icons/data10-workflow-exchange.png" alt="" /><strong>可信交换</strong><span>交换通道 <b>18 条</b></span><span>交换成功率 <b>99.2%</b></span></button>
+            <button class="step-card asset-card" type="button"><img src="../assets/generated/data10/icons/data10-workflow-value.png" alt="" /><strong>价值共创</strong><span>合作场景 <b>26 个</b></span><span>共创收益 <b>1,256 万元</b></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel revenue-panel">
+        <div class="panel-head"><div class="panel-title">数据产品收入趋势 <span style="font-size:11px;color:#8fb4d0">（万元）</span></div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body"><div class="chart coordinate-chart" id="revenueChart"></div></div>
+      </section>
+
+      <section class="panel commercial-panel">
+        <div class="panel-head"><div class="panel-title">授权与商业化</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <div class="commercial-grid">
+            <div class="sub-block"><div class="sub-title">授权转化漏斗（本月）</div><div class="chart coordinate-chart" id="authFunnelChart"></div></div>
+            <div class="sub-block"><div class="sub-title">API调用趋势（万次）<b>本月总调用量 1,248.56</b></div><div class="chart coordinate-chart" id="apiTrendChart"></div></div>
+            <div class="sub-block client-row">
+              <div class="client-card"><div class="client-chart" id="clientChart0"></div><strong>政府端</strong><span>358.12 万次</span></div>
+              <div class="client-card"><div class="client-chart" id="clientChart1"></div><strong>金融机构</strong><span>303.04 万次</span></div>
+              <div class="client-card"><div class="client-chart" id="clientChart2"></div><strong>产业客户</strong><span>388.76 万次</span></div>
+              <div class="client-card"><div class="client-chart" id="clientChart3"></div><strong>科研院所</strong><span>198.64 万次</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel audit-panel">
+        <div class="panel-head"><div class="panel-title">数据安全与合规审计</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <div class="audit-grid">
+            <div class="sub-block">
+              <div class="sub-title">访问日志（今日）</div>
+              <table class="audit-table" aria-label="今日访问日志">
+                <thead><tr><th>时间</th><th>客户名称</th><th>操作类型</th><th>数据产品</th><th>结果</th></tr></thead>
+                <tbody id="auditRows">
+                  <tr><td>10:28:15</td><td>中信农投控股</td><td>数据查询</td><td>价格指数数据</td><td>成功</td></tr>
+                  <tr><td>10:22:47</td><td>招商银行</td><td>API调用</td><td>风控明细数据</td><td>成功</td></tr>
+                  <tr><td>10:21:37</td><td>港河（中国）</td><td>数据下载</td><td>冷链履约数据集</td><td>成功</td></tr>
+                  <tr><td>10:16:33</td><td>金马梧桐</td><td>数据营销</td><td>消费偏好数据集</td><td>成功</td></tr>
+                  <tr><td>10:16:05</td><td>北部湾贸易</td><td>数据查询</td><td>供应链数据集</td><td>成功</td></tr>
+                  <tr><td>10:12:44</td><td>中粮农投</td><td>API分析</td><td>风险分控数据</td><td>成功</td></tr>
+                  <tr><td>10:05:11</td><td>浙江大学</td><td>数据下载</td><td>冷链指数数据</td><td>成功</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sub-block">
+              <div class="sub-title">安全态势（今日）</div>
+              <div class="security-list">
+                <div class="security-item"><img src="../assets/generated/data10/icons/data10-security-target.png" alt="" /><span>脱敏数据占比 <b>100%</b></span></div>
+                <div class="security-item"><img src="../assets/generated/data10/icons/data10-security-shield.png" alt="" /><span>授权覆盖率 <b>98.6%</b></span></div>
+                <div class="security-item"><img src="../assets/generated/data10/icons/data10-security-warning.png" alt="" /><span>异常访问数 <b>3 次</b></span></div>
+                <div class="security-item"><img src="../assets/generated/data10/icons/data10-security-status.png" alt="" /><span>审计状态 <b class="ok">合规</b></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel asset-panel">
+        <div class="panel-head"><div class="panel-title">数据资产价值评估指标</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <div class="asset-grid">
+            <button class="asset-card is-active" type="button"><span>资产规模（TB）</span><strong>428.67</strong><em>较上月 +12.6TB</em></button>
+            <button class="asset-card" type="button"><span>表数量（张）</span><strong>8,742</strong><em>较上月 +286</em></button>
+            <button class="asset-card" type="button"><span>数据产品（个）</span><strong>128</strong><em>较上月 +8</em></button>
+            <button class="asset-card" type="button"><span>评估总值（万元）</span><strong>56,478</strong><em class="warn">较上月 +8.42%</em></button>
+            <button class="asset-card" type="button"><span>成长性指数</span><strong>91.3</strong><em>较上月 +2.1</em></button>
+            <button class="asset-card" type="button"><span>稀缺性指数</span><strong>89.7</strong><em>较上月 +1.8</em></button>
+            <button class="asset-card" type="button"><span>应用广度指数</span><strong>92.6</strong><em>较上月 +2.4</em></button>
+            <button class="asset-card" type="button"><span>合规性指数</span><strong>98.3</strong><em>较上月 +0.8</em></button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>注：数据资产价值评估基于成本法、收益法及市场法综合测算，最终解释权归平台运营方所有。</span>
+        <span class="footer-center">数据安全等级：三级等保</span>
+        <span style="text-align:right">数据来源：平台数据中台　　技术支持：数据要素运营中心</span>
+      </footer>
+
+      <div class="toast" id="toast">操作已同步</div>
+    </main>
+  </div>
+
+  <script src="../assets/vendor/echarts.min.js"></script>
+  <script>
+    const STAGE_W = 1672;
+    const STAGE_H = 941;
+    const charts = [];
+    const chartMap = {};
+    const cyan = '#43e8ff';
+    const muted = '#91b9d7';
+    const green = '#64eda1';
+    const yellow = '#ffd15c';
+    const orange = '#ff914d';
+
+    function fitScreen() {
+      const scale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+      document.documentElement.style.setProperty('--screen-scale', scale.toFixed(5));
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('is-show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('is-show'), 1500);
+    }
+
+    function initClock() {
+      const dateText = document.getElementById('dateText');
+      const clockText = document.getElementById('clockText');
+      const base = new Date(2025, 4, 23, 10, 30, 45);
+      const start = Date.now();
+      const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      function tick() {
+        const now = new Date(base.getTime() + Date.now() - start);
+        dateText.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${days[now.getDay()]}`;
+        clockText.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function axisBase(type = 'category') {
+      return {
+        type,
+        axisTick: { show: false },
+        axisLine: { lineStyle: { color: 'rgba(136, 198, 234, .32)' } },
+        axisLabel: { color: muted, fontSize: 10 },
+        splitLine: { lineStyle: { color: 'rgba(88, 169, 230, .14)' } }
+      };
+    }
+
+    function tooltip(trigger = 'axis') {
+      return {
+        trigger,
+        confine: true,
+        backgroundColor: 'rgba(4, 18, 42, .95)',
+        borderColor: 'rgba(67, 232, 255, .56)',
+        textStyle: { color: '#e8fbff', fontSize: 12 },
+        axisPointer: {
+          type: 'cross',
+          lineStyle: { color: 'rgba(119,245,255,.86)', width: 1 },
+          crossStyle: { color: 'rgba(119,245,255,.86)', width: 1 }
+        }
+      };
+    }
+
+    function makeChart(id, option) {
+      const el = document.getElementById(id);
+      if (!el || !window.echarts) return null;
+      const chart = echarts.init(el, null, { renderer: 'canvas' });
+      chart.setOption(option);
+      charts.push(chart);
+      chartMap[id] = chart;
+      return chart;
+    }
+
+    function gradient(top, bottom) {
+      return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: top },
+        { offset: 1, color: bottom }
+      ]);
+    }
+
+    const heatmapSets = [
+      [[0,0,98.1],[1,0,96.3],[2,0,95.7],[3,0,97.5],[4,0,99.1],[0,1,96.8],[1,1,94.2],[2,1,94.8],[3,1,96.1],[4,1,98.3],[0,2,97.5],[1,2,95.6],[2,2,95.3],[3,2,96.7],[4,2,98.9],[0,3,99.2],[1,3,97.1],[2,3,98.0],[3,3,98.6],[4,3,99.4],[0,4,94.6],[1,4,92.8],[2,4,93.7],[3,4,94.3],[4,4,97.6]],
+      [[0,0,97.5],[1,0,95.9],[2,0,96.4],[3,0,96.8],[4,0,98.8],[0,1,95.4],[1,1,93.7],[2,1,94.1],[3,1,95.2],[4,1,98.1],[0,2,96.9],[1,2,94.6],[2,2,95.8],[3,2,97.4],[4,2,98.2],[0,3,98.1],[1,3,96.8],[2,3,97.6],[3,3,98.0],[4,3,99.0],[0,4,95.2],[1,4,93.5],[2,4,94.2],[3,4,94.9],[4,4,97.1]],
+      [[0,0,95.8],[1,0,94.6],[2,0,96.1],[3,0,96.5],[4,0,98.2],[0,1,94.7],[1,1,92.9],[2,1,93.6],[3,1,95.0],[4,1,97.4],[0,2,96.4],[1,2,95.1],[2,2,95.0],[3,2,96.0],[4,2,97.9],[0,3,97.6],[1,3,96.2],[2,3,97.0],[3,3,97.8],[4,3,98.5],[0,4,93.8],[1,4,91.9],[2,4,92.6],[3,4,93.3],[4,4,96.8]],
+      [[0,0,98.7],[1,0,97.2],[2,0,96.8],[3,0,98.0],[4,0,99.3],[0,1,97.4],[1,1,95.9],[2,1,95.6],[3,1,96.8],[4,1,98.5],[0,2,98.2],[1,2,96.4],[2,2,96.3],[3,2,97.1],[4,2,99.0],[0,3,99.0],[1,3,97.8],[2,3,98.4],[3,3,98.9],[4,3,99.5],[0,4,95.7],[1,4,94.1],[2,4,94.8],[3,4,95.1],[4,4,98.0]],
+      [[0,0,97.2],[1,0,95.8],[2,0,94.9],[3,0,96.4],[4,0,98.0],[0,1,96.1],[1,1,94.0],[2,1,93.8],[3,1,95.5],[4,1,97.6],[0,2,96.9],[1,2,94.8],[2,2,95.5],[3,2,96.2],[4,2,98.1],[0,3,98.4],[1,3,96.3],[2,3,97.2],[3,3,98.1],[4,3,99.1],[0,4,94.2],[1,4,92.5],[2,4,93.1],[3,4,94.0],[4,4,97.2]]
+    ];
+
+    function initCharts() {
+      makeChart('qualityHeatmap', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip('item'),
+        grid: { left: 54, right: 36, top: 8, bottom: 24 },
+        xAxis: { ...axisBase(), data: ['完整性', '时效性', '准确性', '一致性', '唯一性'] },
+        yAxis: { ...axisBase(), data: ['交易数据', '供应链数据', '物流数据', '质检数据', '消费数据'] },
+        visualMap: { right: 4, top: 12, min: 70, max: 120, itemHeight: 96, textStyle: { color: muted, fontSize: 10 }, inRange: { color: ['#123d72', '#3f9a61', '#78d66f', '#f0d662', '#ef684e'] } },
+        series: [{ type: 'heatmap', data: heatmapSets[0], label: { show: true, color: '#f4feff', fontSize: 11 }, itemStyle: { borderColor: 'rgba(2, 14, 32, .78)', borderWidth: 1 } }]
+      });
+
+      ['完整性', '时效性', '准确性'].forEach((name, i) => {
+        makeChart(`qualityGauge${i}`, {
+          backgroundColor: 'transparent',
+          series: [{
+            type: 'gauge',
+            startAngle: 220,
+            endAngle: -40,
+            min: 0,
+            max: 100,
+            radius: '96%',
+            center: ['50%', '58%'],
+            progress: { show: true, width: 10, itemStyle: { color: i === 0 ? green : cyan } },
+            axisLine: { lineStyle: { width: 10, color: [[1, 'rgba(80,158,226,.28)']] } },
+            pointer: { show: false },
+            splitLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: { show: false },
+            title: { offsetCenter: [0, '-10%'], color: '#dff8ff', fontSize: 12, fontWeight: 900 },
+            detail: { valueAnimation: true, offsetCenter: [0, '28%'], color: '#fff', fontSize: 24, fontWeight: 900, formatter: '{value}分' },
+            data: [{ name, value: [96.2, 94.7, 95.1][i] }]
+          }]
+        });
+      });
+
+      makeChart('revenueChart', {
+        backgroundColor: 'transparent',
+        color: [cyan, yellow],
+        tooltip: tooltip(),
+        legend: { top: 0, left: 34, textStyle: { color: '#bdefff', fontSize: 10 }, itemWidth: 10, itemHeight: 6 },
+        grid: { left: 44, right: 34, top: 30, bottom: 26 },
+        xAxis: { ...axisBase(), data: ['2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05'] },
+        yAxis: [
+          { ...axisBase('value'), min: 0, max: 3000 },
+          { ...axisBase('value'), min: -20, max: 60, axisLabel: { color: muted, fontSize: 10, formatter: '{value}%' } }
+        ],
+        series: [
+          { name: '收入（万元）', type: 'bar', barWidth: 15, data: [1256, 1482, 1635, 1872, 2143, 2356], itemStyle: { borderRadius: [4, 4, 0, 0], color: gradient('#3bdcff', '#0b56b8') }, label: { show: true, position: 'top', color: '#e7f8ff', fontSize: 10 } },
+          { name: '环比增速（%）', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6, data: [8.4, 18.0, 11.4, 14.5, 9.9, 9.7], lineStyle: { width: 2, color: yellow }, itemStyle: { color: yellow }, label: { show: true, formatter: '{c}%', color: '#ffd15c', fontSize: 10 } }
+        ]
+      });
+
+      makeChart('authFunnelChart', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip('item'),
+        series: [{
+          type: 'funnel',
+          left: 8,
+          right: 8,
+          top: 7,
+          bottom: 0,
+          sort: 'descending',
+          gap: 2,
+          minSize: '46%',
+          maxSize: '100%',
+          label: { position: 'inside', color: '#fff', fontSize: 11, formatter: '{b}     {c}' },
+          itemStyle: { borderColor: 'rgba(125,213,255,.54)', borderWidth: 1 },
+          data: [
+            { name: '意向客户', value: 2846, itemStyle: { color: '#2159dd' } },
+            { name: '申请授权', value: 1742, itemStyle: { color: '#1e6fe4' } },
+            { name: '签署协议', value: 1256, itemStyle: { color: '#1a5bb7' } },
+            { name: '接入使用', value: 986, itemStyle: { color: '#174b91' } },
+            { name: '持续使用', value: 742, itemStyle: { color: '#13396f' } }
+          ]
+        }],
+        graphic: [{ type: 'text', right: 18, bottom: 4, style: { text: '转化率 26.1%', fill: green, font: 'bold 13px Microsoft YaHei' } }]
+      });
+
+      makeChart('apiTrendChart', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip(),
+        grid: { left: 34, right: 12, top: 28, bottom: 24 },
+        xAxis: { ...axisBase(), boundaryGap: false, data: ['4-23', '4-26', '4-30', '5-03', '5-07', '5-10', '5-14', '5-17', '5-21'] },
+        yAxis: { ...axisBase('value'), min: 0, max: 1500, splitNumber: 5 },
+        series: [{
+          name: 'API调用量',
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 5,
+          data: [420, 568, 742, 681, 806, 670, 892, 970, 1126],
+          lineStyle: { width: 3, shadowBlur: 9, shadowColor: cyan },
+          itemStyle: { color: cyan },
+          areaStyle: { color: gradient('rgba(67,232,255,.28)', 'rgba(67,232,255,.02)') }
+        }]
+      });
+
+      const clientData = [
+        ['clientChart0', 28.7, '#5fe8ff'],
+        ['clientChart1', 24.3, '#3e91ff'],
+        ['clientChart2', 31.2, '#42d6ff'],
+        ['clientChart3', 15.8, '#43e8ff']
+      ];
+      clientData.forEach(([id, value, color]) => {
+        makeChart(id, {
+          backgroundColor: 'transparent',
+          series: [{
+            type: 'pie',
+            radius: ['70%', '84%'],
+            center: ['50%', '50%'],
+            startAngle: 90,
+            silent: false,
+            label: { show: true, position: 'center', formatter: `${value}%`, color: '#f4fbff', fontSize: 15, fontWeight: 900 },
+            data: [
+              { value, name: '占比', itemStyle: { color } },
+              { value: 100 - value, name: '其他', itemStyle: { color: 'rgba(77,140,206,.26)' } }
+            ]
+          }]
+        });
+      });
+    }
+
+    function updateHeatmap(index) {
+      const chart = chartMap.qualityHeatmap;
+      if (!chart) return;
+      chart.setOption({ series: [{ data: heatmapSets[index] || heatmapSets[0] }] });
+    }
+
+    function bindInteractions() {
+      document.querySelectorAll('.catalog-item').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.catalog-item').forEach(item => item.classList.remove('is-active'));
+          button.classList.add('is-active');
+          const index = Number(button.dataset.index || 0);
+          updateHeatmap(index);
+          showToast(`${button.querySelector('.catalog-name').textContent} 已联动质量热力图`);
+        });
+      });
+
+      document.querySelectorAll('.flow-card').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.flow-card').forEach(item => item.classList.remove('is-active'));
+          button.classList.add('is-active');
+          showToast(`${button.dataset.flow} 流转链路已高亮`);
+        });
+      });
+
+      document.querySelectorAll('.metric-card').forEach((button) => {
+        button.addEventListener('click', () => {
+          button.classList.add('is-flash');
+          setTimeout(() => button.classList.remove('is-flash'), 520);
+          showToast(button.dataset.toast || '指标已刷新');
+        });
+      });
+
+      document.querySelectorAll('.more-btn').forEach((button) => {
+        button.addEventListener('click', () => showToast(`${button.closest('.panel').querySelector('.panel-title').textContent.replace(/\s+/g, '')} 明细已同步`));
+      });
+
+      document.querySelectorAll('.asset-card').forEach((button) => {
+        button.addEventListener('click', () => {
+          const scope = button.closest('.asset-grid, .exchange-flow');
+          scope?.querySelectorAll('.asset-card').forEach(item => item.classList.remove('is-active'));
+          button.classList.add('is-active');
+          showToast(`${button.querySelector('strong')?.textContent || button.querySelector('span')?.textContent} 指标已选中`);
+        });
+      });
+
+      document.querySelectorAll('.html-crosshair').forEach((el) => {
+        el.addEventListener('pointermove', (event) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty('--cross-x', `${event.clientX - rect.left}px`);
+          el.style.setProperty('--cross-y', `${event.clientY - rect.top}px`);
+          el.classList.add('is-hovering');
+        });
+        el.addEventListener('pointerleave', () => el.classList.remove('is-hovering'));
+      });
+
+      document.getElementById('auditRows').addEventListener('click', (event) => {
+        const row = event.target.closest('tr');
+        if (row) showToast(`${row.children[1].textContent} ${row.children[2].textContent}：${row.children[4].textContent}`);
+      });
+    }
+
+    function addAuditLog() {
+      const rows = document.getElementById('auditRows');
+      const clients = ['兴业数科', '南方蛋品', '华润供应链', '中信农投', '浙江大学'];
+      const products = ['API服务', '质量评分', '价格指数', '冷链履约', '风控明细'];
+      let cursor = 0;
+      setInterval(() => {
+        const now = new Date(2025, 4, 23, 10, 29, 10 + cursor * 7);
+        const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${time}</td><td>${clients[cursor % clients.length]}</td><td>数据查询</td><td>${products[cursor % products.length]}</td><td>成功</td>`;
+        rows.prepend(tr);
+        while (rows.children.length > 7) rows.lastElementChild.remove();
+        cursor += 1;
+      }, 4200);
+    }
+
+    window.addEventListener('resize', () => {
+      fitScreen();
+      charts.forEach(chart => chart.resize());
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fitScreen();
+      initClock();
+      initCharts();
+      bindInteractions();
+      addAuditLog();
+      setTimeout(() => charts.forEach(chart => chart.resize()), 120);
+    });
+  </script>
+</body>
+</html>

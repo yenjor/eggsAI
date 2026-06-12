@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-06-12",
+  "sourcePrototype": "images/08-蛋业景气预警.png",
+  "note": "Generated local assets for screen 08. Icons are individual transparent PNG files.",
+  "assets": [
+    {
+      "file": "icons/prosperity08-metric-composite.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Comprehensive prosperity gauge icon"
+    },
+    {
+      "file": "icons/prosperity08-metric-supply.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Supply capacity hexagon icon"
+    },
+    {
+      "file": "icons/prosperity08-metric-profit.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Cost profit rising bars icon"
+    },
+    {
+      "file": "icons/prosperity08-metric-flow.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Market circulation index icon"
+    },
+    {
+      "file": "icons/prosperity08-metric-consumption.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Consumption prosperity briefcase icon"
+    },
+    {
+      "file": "icons/prosperity08-warning-level.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning level shield III icon"
+    },
+    {
+      "file": "icons/prosperity08-leading-breeding.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Breeding replenishment leading index icon"
+    },
+    {
+      "file": "icons/prosperity08-leading-feed.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Feed cost leading index icon"
+    },
+    {
+      "file": "icons/prosperity08-leading-futures.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Futures position leading index icon"
+    },
+    {
+      "file": "icons/prosperity08-leading-weather.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Weather influence leading index icon"
+    },
+    {
+      "file": "icons/prosperity08-leading-demand.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Market demand leading index icon"
+    },
+    {
+      "file": "icons/prosperity08-dim-supply.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning matrix supply dimension icon"
+    },
+    {
+      "file": "icons/prosperity08-dim-price.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning matrix price dimension icon"
+    },
+    {
+      "file": "icons/prosperity08-dim-flow.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning matrix flow dimension icon"
+    },
+    {
+      "file": "icons/prosperity08-dim-quality.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning matrix quality dimension icon"
+    },
+    {
+      "file": "icons/prosperity08-dim-cost.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning matrix cost dimension icon"
+    },
+    {
+      "file": "icons/prosperity08-dim-data.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning matrix data quality dimension icon"
+    },
+    {
+      "file": "icons/prosperity08-action-supply.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Suggested action supply regulation icon"
+    },
+    {
+      "file": "icons/prosperity08-action-cost.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Suggested action cost attention icon"
+    },
+    {
+      "file": "icons/prosperity08-action-logistics.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Suggested action logistics efficiency icon"
+    },
+    {
+      "file": "icons/prosperity08-action-quality.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Suggested action quality safety icon"
+    },
+    {
+      "file": "icons/prosperity08-severity-serious.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Serious warning severity icon"
+    },
+    {
+      "file": "icons/prosperity08-severity-warning.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Warning severity icon"
+    },
+    {
+      "file": "icons/prosperity08-severity-attention.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Attention severity icon"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-page-tech.png",
+      "width": 1672,
+      "height": 941,
+      "type": "background-png",
+      "label": "Full-screen dark technology background"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-title-frame.png",
+      "width": 920,
+      "height": 86,
+      "type": "background-png",
+      "label": "Header title beam frame"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-panel-frame.png",
+      "width": 520,
+      "height": 260,
+      "type": "background-png",
+      "label": "Stretchable cyan panel frame"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-metric-card.png",
+      "width": 278,
+      "height": 90,
+      "type": "background-png",
+      "label": "Top KPI metric card frame"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-center-orbit.png",
+      "width": 680,
+      "height": 330,
+      "type": "background-png",
+      "label": "Central gauge orbit arcs"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-advice-blue.png",
+      "width": 468,
+      "height": 58,
+      "type": "background-png",
+      "label": "Blue advice card background"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-advice-orange.png",
+      "width": 468,
+      "height": 58,
+      "type": "background-png",
+      "label": "Orange advice card background"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-advice-green.png",
+      "width": 468,
+      "height": 58,
+      "type": "background-png",
+      "label": "Green advice card background"
+    },
+    {
+      "file": "backgrounds/prosperity08-bg-advice-purple.png",
+      "width": 468,
+      "height": 58,
+      "type": "background-png",
+      "label": "Purple advice card background"
+    }
+  ],
+  "preview": "preview/prosperity08-icon-contact-sheet.png"
+}

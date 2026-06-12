@@ -1,0 +1,404 @@
+{
+  "source_reference": "assets/images/01-总驾驶舱高保真效果图.png",
+  "style": "neon-blue big-screen dashboard, transparent PNG icons",
+  "icons": [
+    {
+      "name": "Beijing Center",
+      "file": "assets/icons/icon-center-beijing.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Chengdu Center",
+      "file": "assets/icons/icon-center-chengdu.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Guangzhou Center",
+      "file": "assets/icons/icon-center-guangzhou.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Shanghai Center",
+      "file": "assets/icons/icon-center-shanghai.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Zhengzhou Center",
+      "file": "assets/icons/icon-center-zhengzhou.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Bar Chart",
+      "file": "assets/icons/icon-chart-bar.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Gauge Chart",
+      "file": "assets/icons/icon-chart-gauge.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Line Chart",
+      "file": "assets/icons/icon-chart-line.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Data Refresh",
+      "file": "assets/icons/icon-clock-refresh.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "API Usage",
+      "file": "assets/icons/icon-data-api.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Data Ranking",
+      "file": "assets/icons/icon-data-ranking.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Egg Supply",
+      "file": "assets/icons/icon-egg-supply.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Main Flow",
+      "file": "assets/icons/icon-flow-main-arrow.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Sub Flow",
+      "file": "assets/icons/icon-flow-secondary-arrow.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Map Pin",
+      "file": "assets/icons/icon-map-location-node.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Inventory Days",
+      "file": "assets/icons/icon-metric-inventory-days.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "National Price",
+      "file": "assets/icons/icon-metric-national-price.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Prosperity",
+      "file": "assets/icons/icon-metric-prosperity-index.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Trade Amount",
+      "file": "assets/icons/icon-metric-trade-amount.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Trade Volume",
+      "file": "assets/icons/icon-metric-trade-volume.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Warning Count",
+      "file": "assets/icons/icon-metric-warning-count.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Bay Trend",
+      "file": "assets/icons/icon-nav-bay-supply-trend.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Category Index",
+      "file": "assets/icons/icon-nav-category-index.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Dashboard",
+      "file": "assets/icons/icon-nav-dashboard-cockpit.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Data Stack",
+      "file": "assets/icons/icon-nav-data-factor.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Warning Bell",
+      "file": "assets/icons/icon-nav-prosperity-warning.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Quality Shield",
+      "file": "assets/icons/icon-nav-quality-brand.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Regional Index",
+      "file": "assets/icons/icon-nav-regional-index.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Trade Centers",
+      "file": "assets/icons/icon-nav-trading-center-network.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Transport Net",
+      "file": "assets/icons/icon-nav-transport-network.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Route Network",
+      "file": "assets/icons/icon-network-route.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Production Node",
+      "file": "assets/icons/icon-production-node.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "High Price",
+      "file": "assets/icons/icon-warning-high-price.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Supply Risk",
+      "file": "assets/icons/icon-warning-supply-risk.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    },
+    {
+      "name": "Transport Delay",
+      "file": "assets/icons/icon-warning-transport-delay.png",
+      "size": [
+        128,
+        128
+      ],
+      "transparent": true
+    }
+  ],
+  "backgrounds": [
+    {
+      "name": "Trade center card frame",
+      "file": "assets/backgrounds/bg-center-card.png",
+      "size": [
+        230,
+        160
+      ]
+    },
+    {
+      "name": "Chart panel frame",
+      "file": "assets/backgrounds/bg-chart-panel.png",
+      "size": [
+        360,
+        260
+      ]
+    },
+    {
+      "name": "Dashboard tech background",
+      "file": "assets/backgrounds/bg-dashboard-tech.png",
+      "size": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "name": "Header title frame",
+      "file": "assets/backgrounds/bg-header-title-frame.png",
+      "size": [
+        880,
+        100
+      ]
+    },
+    {
+      "name": "Map flow panel background",
+      "file": "assets/backgrounds/bg-map-panel-tech.png",
+      "size": [
+        1120,
+        560
+      ]
+    },
+    {
+      "name": "Metric card background",
+      "file": "assets/backgrounds/bg-metric-card.png",
+      "size": [
+        260,
+        90
+      ]
+    },
+    {
+      "name": "Active navigation tab background",
+      "file": "assets/backgrounds/bg-nav-tab-active.png",
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "name": "Navigation tab background",
+      "file": "assets/backgrounds/bg-nav-tab.png",
+      "size": [
+        220,
+        60
+      ]
+    },
+    {
+      "name": "Generic data panel frame",
+      "file": "assets/backgrounds/bg-panel-frame.png",
+      "size": [
+        420,
+        280
+      ]
+    },
+    {
+      "name": "Table panel frame",
+      "file": "assets/backgrounds/bg-table-panel.png",
+      "size": [
+        460,
+        260
+      ]
+    }
+  ],
+  "preview": "assets/previews/dashboard-icon-set-preview.png"
+}

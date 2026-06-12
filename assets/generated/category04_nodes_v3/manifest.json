@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-06-11T23:46:25.301Z",
+  "sourceReferences": [
+    "C:/Users/yinjun/AppData/Local/Temp/codex-clipboard-161cd3df-7268-45a6-8e30-4a5fd71304c7.png",
+    "C:/Users/yinjun/AppData/Local/Temp/codex-clipboard-ea21fe54-8f8c-483e-8680-24d87f52a43e.png",
+    "C:/Users/yinjun/AppData/Local/Temp/codex-clipboard-5d81b888-4e66-48ff-8945-2220aa222413.png",
+    "C:/Users/yinjun/AppData/Local/Temp/codex-clipboard-8e504e37-d75c-44da-9c46-263d9b060e1e.png",
+    "C:/Users/yinjun/AppData/Local/Temp/codex-clipboard-2b023d89-227c-4fc8-9989-d6f1c3d2859a.png",
+    "C:/Users/yinjun/AppData/Local/Temp/codex-clipboard-635572a5-0116-4280-80cb-21ebbef4d37a.png"
+  ],
+  "note": "Focused v3 assets generated for the six category orbit node references. Icons are transparent PNG and use unique filenames.",
+  "assets": [
+    {
+      "file": "icons/cat04node-v3-liquid-egg.png",
+      "width": 512,
+      "height": 512,
+      "type": "icon-transparent-png",
+      "label": "液蛋节点图标"
+    },
+    {
+      "file": "icons/cat04node-v3-chicken-egg.png",
+      "width": 512,
+      "height": 512,
+      "type": "icon-transparent-png",
+      "label": "鸡蛋节点图标"
+    },
+    {
+      "file": "icons/cat04node-v3-duck-egg.png",
+      "width": 512,
+      "height": 512,
+      "type": "icon-transparent-png",
+      "label": "鸭蛋节点图标"
+    },
+    {
+      "file": "icons/cat04node-v3-goose-egg.png",
+      "width": 512,
+      "height": 512,
+      "type": "icon-transparent-png",
+      "label": "鹅蛋节点图标"
+    },
+    {
+      "file": "icons/cat04node-v3-quail-eggs.png",
+      "width": 512,
+      "height": 512,
+      "type": "icon-transparent-png",
+      "label": "鹌鹑蛋节点图标"
+    },
+    {
+      "file": "icons/cat04node-v3-egg-powder.png",
+      "width": 512,
+      "height": 512,
+      "type": "icon-transparent-png",
+      "label": "蛋粉节点图标"
+    },
+    {
+      "file": "backgrounds/cat04node-v3-bg-gold-medallion-empty.png",
+      "width": 512,
+      "height": 512,
+      "type": "background-png",
+      "label": "空金色发光圆形节点底座"
+    },
+    {
+      "file": "backgrounds/cat04node-v3-bg-orbit-arcs-transparent.png",
+      "width": 1040,
+      "height": 640,
+      "type": "background-png",
+      "label": "透明轨道弧线背景"
+    },
+    {
+      "file": "backgrounds/cat04node-v3-bg-dark-blue-tech-patch.png",
+      "width": 1040,
+      "height": 640,
+      "type": "background-png",
+      "label": "深蓝科技节点区域背景"
+    },
+    {
+      "file": "preview/cat04node-v3-icon-contact-sheet.png",
+      "width": 1260,
+      "height": 828,
+      "type": "background-png",
+      "label": "节点图标预览图"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "source_reference": "images/05-全国运输一张网.png",
+  "style": "neon-blue logistics control dashboard from prototype 05",
+  "icons": [
+    {
+      "name": "online vehicle metric",
+      "file": "assets/generated/transport05/icons/transport05-metric-vehicle.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "shipment volume metric",
+      "file": "assets/generated/transport05/icons/transport05-metric-volume.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "punctual delivery metric",
+      "file": "assets/generated/transport05/icons/transport05-metric-punctual.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "cold chain coverage metric",
+      "file": "assets/generated/transport05/icons/transport05-metric-coldchain.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "transport loss metric",
+      "file": "assets/generated/transport05/icons/transport05-metric-loss.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "empty load metric",
+      "file": "assets/generated/transport05/icons/transport05-metric-emptyload.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "temperature warning",
+      "file": "assets/generated/transport05/icons/transport05-warning-temperature.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "delay warning",
+      "file": "assets/generated/transport05/icons/transport05-warning-delay.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "route break warning",
+      "file": "assets/generated/transport05/icons/transport05-warning-break.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "signal warning",
+      "file": "assets/generated/transport05/icons/transport05-warning-signal.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "logistics hub node",
+      "file": "assets/generated/transport05/icons/transport05-node-hub.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "regional yard node",
+      "file": "assets/generated/transport05/icons/transport05-node-yard.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "weather influence high",
+      "file": "assets/generated/transport05/icons/transport05-weather-high.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "weather influence medium",
+      "file": "assets/generated/transport05/icons/transport05-weather-medium.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "weather influence low",
+      "file": "assets/generated/transport05/icons/transport05-weather-low.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    }
+  ],
+  "backgrounds": [
+    {
+      "file": "assets/generated/transport05/backgrounds/transport05-bg-page-tech.png",
+      "size": [
+        1672,
+        941
+      ],
+      "type": "background"
+    },
+    {
+      "file": "assets/generated/transport05/backgrounds/transport05-bg-title-frame.png",
+      "size": [
+        820,
+        62
+      ],
+      "type": "background"
+    },
+    {
+      "file": "assets/generated/transport05/backgrounds/transport05-bg-panel-frame.png",
+      "size": [
+        500,
+        280
+      ],
+      "type": "background"
+    },
+    {
+      "file": "assets/generated/transport05/backgrounds/transport05-bg-map-panel-tech.png",
+      "size": [
+        840,
+        540
+      ],
+      "type": "background"
+    },
+    {
+      "file": "assets/generated/transport05/backgrounds/transport05-bg-metric-card.png",
+      "size": [
+        280,
+        72
+      ],
+      "type": "background"
+    },
+    {
+      "file": "assets/generated/transport05/backgrounds/transport05-bg-table-panel.png",
+      "size": [
+        430,
+        210
+      ],
+      "type": "background"
+    }
+  ],
+  "preview": {
+    "file": "assets/generated/transport05/preview/transport05-icon-contact-sheet.png",
+    "size": [
+      650,
+      390
+    ],
+    "type": "preview"
+  }
+}

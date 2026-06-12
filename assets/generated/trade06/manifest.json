@@ -1,0 +1,249 @@
+{
+  "generatedAt": "2026-06-12",
+  "sourcePrototype": "images/06-五大交易中心一张网.png",
+  "note": "Generated local assets for screen 06. Icons are separate transparent PNG files.",
+  "assets": [
+    {
+      "name": "GMV metric",
+      "file": "assets/generated/trade06/icons/trade06-metric-gmv.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Order metric",
+      "file": "assets/generated/trade06/icons/trade06-metric-order.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Inventory metric",
+      "file": "assets/generated/trade06/icons/trade06-metric-inventory.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Cross-center transfer metric",
+      "file": "assets/generated/trade06/icons/trade06-metric-transfer.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Contract rate metric",
+      "file": "assets/generated/trade06/icons/trade06-metric-contract.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Emergency alert metric",
+      "file": "assets/generated/trade06/icons/trade06-metric-alert.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Ranking icon",
+      "file": "assets/generated/trade06/icons/trade06-ranking.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Route flow icon",
+      "file": "assets/generated/trade06/icons/trade06-route-flow.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Supply cover icon",
+      "file": "assets/generated/trade06/icons/trade06-supply-cover.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Contract document icon",
+      "file": "assets/generated/trade06/icons/trade06-contract-doc.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Huanan center",
+      "file": "assets/generated/trade06/icons/trade06-center-huanan.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Huadong center",
+      "file": "assets/generated/trade06/icons/trade06-center-huadong.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Huabei center",
+      "file": "assets/generated/trade06/icons/trade06-center-huabei.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Dongbei center",
+      "file": "assets/generated/trade06/icons/trade06-center-dongbei.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Huazhong center",
+      "file": "assets/generated/trade06/icons/trade06-center-huazhong.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Gold hub marker",
+      "file": "assets/generated/trade06/icons/trade06-map-hub-gold.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "Blue hub marker",
+      "file": "assets/generated/trade06/icons/trade06-map-hub-blue.png",
+      "size": [
+        256,
+        256
+      ],
+      "transparent": true,
+      "type": "icon-png"
+    },
+    {
+      "name": "page tech background",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-page-tech.png",
+      "size": [
+        1672,
+        941
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "title frame",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-title-frame.png",
+      "size": [
+        620,
+        76
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "metric card frame",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-metric-card.png",
+      "size": [
+        296,
+        78
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "trade06-bg-panel-frame.png",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-panel-frame.png",
+      "size": [
+        420,
+        278
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "trade06-bg-table-panel.png",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-table-panel.png",
+      "size": [
+        496,
+        210
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "trade06-bg-center-card.png",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-center-card.png",
+      "size": [
+        310,
+        228
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "map grid texture",
+      "file": "assets/generated/trade06/backgrounds/trade06-bg-map-grid.png",
+      "size": [
+        760,
+        535
+      ],
+      "type": "background-png"
+    },
+    {
+      "name": "icon contact sheet",
+      "file": "assets/generated/trade06/preview/trade06-icon-contact-sheet.png",
+      "size": [
+        960,
+        360
+      ],
+      "type": "preview-png"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "icons": [
+    {
+      "file": "assets/generated/region03/icons/region03-icon-inventory-chicken.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-production-egg.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-trade-cube.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-price-tag.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-warning-shield.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-sample-pie.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-map-target.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-panel-alert.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-flow-arrow-yellow.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    },
+    {
+      "file": "assets/generated/region03/icons/region03-icon-flow-arrow-cyan.png",
+      "width": 128,
+      "height": 128,
+      "transparent": true
+    }
+  ],
+  "backgrounds": [
+    {
+      "file": "assets/generated/region03/backgrounds/region03-bg-page-tech.png",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "file": "assets/generated/region03/backgrounds/region03-bg-panel.png",
+      "width": 520,
+      "height": 360
+    },
+    {
+      "file": "assets/generated/region03/backgrounds/region03-bg-metric-card.png",
+      "width": 280,
+      "height": 86
+    },
+    {
+      "file": "assets/generated/region03/backgrounds/region03-bg-title-frame.png",
+      "width": 660,
+      "height": 70
+    },
+    {
+      "file": "assets/generated/region03/backgrounds/region03-bg-map-grid.png",
+      "width": 780,
+      "height": 610
+    }
+  ],
+  "preview": "assets/generated/region03/preview/region03-icon-contact-sheet.png"
+}

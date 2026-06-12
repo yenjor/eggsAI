@@ -1,0 +1,280 @@
+{
+  "generatedAt": "2026-06-12",
+  "sourcePrototype": "images/10-数据要素运营.png",
+  "note": "Generated local assets for screen 10. Icons are individual transparent PNG files.",
+  "assets": [
+    {
+      "file": "icons/data10-kpi-products.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "KPI data product count"
+    },
+    {
+      "file": "icons/data10-kpi-customers.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "KPI authorized customers"
+    },
+    {
+      "file": "icons/data10-kpi-api.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "KPI API calls"
+    },
+    {
+      "file": "icons/data10-kpi-income.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "KPI data product income"
+    },
+    {
+      "file": "icons/data10-kpi-coverage.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "KPI sample coverage"
+    },
+    {
+      "file": "icons/data10-kpi-compliance.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "KPI compliance score"
+    },
+    {
+      "file": "icons/data10-catalog-price.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Catalog national price data"
+    },
+    {
+      "file": "icons/data10-catalog-supply.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Catalog supply chain data"
+    },
+    {
+      "file": "icons/data10-catalog-cold-chain.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Catalog cold chain data"
+    },
+    {
+      "file": "icons/data10-catalog-region.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Catalog regional trend data"
+    },
+    {
+      "file": "icons/data10-catalog-credit.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Catalog credit risk service"
+    },
+    {
+      "file": "icons/data10-flow-trade.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Flow transaction data"
+    },
+    {
+      "file": "icons/data10-flow-supply.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Flow supply chain data"
+    },
+    {
+      "file": "icons/data10-flow-logistics.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Flow logistics data"
+    },
+    {
+      "file": "icons/data10-flow-quality.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Flow quality data"
+    },
+    {
+      "file": "icons/data10-flow-consumer.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Flow consumption data"
+    },
+    {
+      "file": "icons/data10-output-index.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Output index product"
+    },
+    {
+      "file": "icons/data10-output-data-product.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Output data product"
+    },
+    {
+      "file": "icons/data10-output-api-service.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Output API service"
+    },
+    {
+      "file": "icons/data10-output-risk.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Output financial risk control"
+    },
+    {
+      "file": "icons/data10-output-government.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Output government supervision"
+    },
+    {
+      "file": "icons/data10-output-research.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Output research service"
+    },
+    {
+      "file": "icons/data10-workflow-access.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Workflow data access"
+    },
+    {
+      "file": "icons/data10-workflow-governance.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Workflow data governance"
+    },
+    {
+      "file": "icons/data10-workflow-exchange.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Workflow trusted exchange"
+    },
+    {
+      "file": "icons/data10-workflow-value.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Workflow value co-creation"
+    },
+    {
+      "file": "icons/data10-security-target.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Security risk target"
+    },
+    {
+      "file": "icons/data10-security-shield.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Security authorization shield"
+    },
+    {
+      "file": "icons/data10-security-warning.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Security abnormal access"
+    },
+    {
+      "file": "icons/data10-security-status.png",
+      "width": 256,
+      "height": 256,
+      "type": "icon-transparent-png",
+      "label": "Security audit status"
+    },
+    {
+      "file": "icons/data10-core-data-hub.png",
+      "width": 320,
+      "height": 320,
+      "type": "icon-transparent-png",
+      "label": "Center data hub core icon"
+    },
+    {
+      "file": "backgrounds/data10-bg-page-tech.png",
+      "width": 1672,
+      "height": 941,
+      "type": "background-png",
+      "label": "full dashboard tech background"
+    },
+    {
+      "file": "backgrounds/data10-bg-title-frame.png",
+      "width": 770,
+      "height": 84,
+      "type": "background-png",
+      "label": "header title angular frame"
+    },
+    {
+      "file": "backgrounds/data10-bg-panel-frame.png",
+      "width": 640,
+      "height": 360,
+      "type": "background-png",
+      "label": "data10-bg-panel-frame.png"
+    },
+    {
+      "file": "backgrounds/data10-bg-metric-card.png",
+      "width": 310,
+      "height": 130,
+      "type": "background-png",
+      "label": "data10-bg-metric-card.png"
+    },
+    {
+      "file": "backgrounds/data10-bg-table-panel.png",
+      "width": 520,
+      "height": 220,
+      "type": "background-png",
+      "label": "data10-bg-table-panel.png"
+    },
+    {
+      "file": "backgrounds/data10-bg-node-card.png",
+      "width": 270,
+      "height": 76,
+      "type": "background-png",
+      "label": "flow node luminous card"
+    },
+    {
+      "file": "backgrounds/data10-bg-core-orbit.png",
+      "width": 560,
+      "height": 360,
+      "type": "background-png",
+      "label": "transparent data hub orbit rings"
+    },
+    {
+      "file": "preview/data10-icon-contact-sheet.png",
+      "width": 1024,
+      "height": 512,
+      "type": "background-png",
+      "label": "generated data10 icon contact sheet"
+    }
+  ]
+}

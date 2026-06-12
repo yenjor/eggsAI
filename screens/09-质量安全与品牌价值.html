@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>09-质量安全与品牌价值</title>
+  <style>
+    /* chart-crosshair coordinate-chart pointermove --cross-x --cross-y */
+    :root {
+      --screen-w: 1672;
+      --screen-h: 941;
+      --screen-scale: 1;
+      --bg: #001124;
+      --panel: rgba(3, 25, 56, .88);
+      --panel-2: rgba(5, 42, 82, .72);
+      --line: #168be4;
+      --line-soft: rgba(78, 209, 255, .42);
+      --cyan: #48eaff;
+      --cyan-2: #8bf7ff;
+      --blue: #4598ff;
+      --text: #e8f8ff;
+      --muted: #91bad8;
+      --green: #64eda1;
+      --yellow: #ffd45b;
+      --orange: #ff9360;
+      --red: #ff6454;
+      --purple: #8f85ff;
+      --shadow: 0 0 18px rgba(0, 164, 255, .32), inset 0 0 24px rgba(35, 184, 255, .1);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000813;
+      color: var(--text);
+    }
+
+    body {
+      font-size: 14px;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(0, 143, 255, .26), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(0, 84, 160, .16), transparent 34%),
+        #000813;
+    }
+
+    .screen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--screen-w) * 1px);
+      height: calc(var(--screen-h) * 1px);
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--screen-scale));
+      transform-origin: center;
+      background:
+        linear-gradient(180deg, rgba(0, 9, 24, .04), rgba(0, 8, 22, .34)),
+        url("../assets/generated/quality09/backgrounds/quality09-bg-page-tech.png") center / cover no-repeat,
+        var(--bg);
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .screen::before {
+      background:
+        linear-gradient(90deg, rgba(72, 234, 255, .08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(72, 234, 255, .045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity: .22;
+      mask-image: radial-gradient(circle at 50% 50%, #000 0 52%, transparent 84%);
+    }
+
+    .screen::after {
+      background:
+        radial-gradient(circle at 50% -3%, rgba(75, 203, 255, .38), transparent 17%),
+        radial-gradient(circle at 50% 51%, transparent 58%, rgba(0, 2, 12, .7) 100%);
+    }
+
+    .topbar,
+    .metric-strip,
+    .panel,
+    .footer,
+    .toast {
+      position: absolute;
+      z-index: 1;
+    }
+
+    .topbar {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 54px;
+      display: grid;
+      grid-template-columns: 475px 1fr 430px;
+      align-items: start;
+      padding: 7px 13px 0;
+    }
+
+    .brand {
+      color: #f3fbff;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 34px;
+      text-shadow: 0 0 12px rgba(116, 227, 255, .72);
+      white-space: nowrap;
+    }
+
+    .brand-line {
+      position: absolute;
+      left: 0;
+      top: 41px;
+      width: 470px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(56, 225, 255, 0), rgba(88, 237, 255, .92));
+      box-shadow: 0 0 10px rgba(58, 221, 255, .8);
+    }
+
+    .title-wrap {
+      height: 54px;
+      margin-top: -2px;
+      background: url("../assets/generated/quality09/backgrounds/quality09-bg-title-frame.png") center top / 850px 78px no-repeat;
+      text-align: center;
+    }
+
+    .screen-title {
+      margin: 0;
+      padding-top: 2px;
+      color: #fff;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 46px;
+      letter-spacing: 8px;
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, .92),
+        0 0 17px rgba(91, 210, 255, .85),
+        0 3px 0 rgba(19, 62, 109, .9);
+      white-space: nowrap;
+    }
+
+    .status {
+      display: grid;
+      justify-items: end;
+      gap: 5px;
+      color: #d9e9f8;
+      line-height: 1;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .clock-line {
+      font-size: 15px;
+    }
+
+    .clock-line b {
+      margin-left: 12px;
+      color: #fff;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .sync-row {
+      color: rgba(169, 194, 215, .72);
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+
+    .normal {
+      margin-left: 18px;
+      color: var(--green);
+      font-weight: 800;
+      text-shadow: 0 0 8px rgba(95, 239, 155, .8);
+    }
+
+    .normal::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 9px rgba(95, 239, 155, .9);
+      vertical-align: 1px;
+    }
+
+    .metric-strip {
+      left: 10px;
+      top: 59px;
+      width: 1652px;
+      height: 80px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border: 1px solid rgba(34, 145, 233, .82);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(5, 38, 78, .86), rgba(1, 18, 42, .93)),
+        url("../assets/generated/quality09/backgrounds/quality09-bg-metric-card.png") center / 320px 86px repeat-x;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      align-items: center;
+      min-width: 0;
+      padding: 8px 18px 8px 17px;
+      border: 0;
+      border-right: 1px dashed rgba(78, 185, 255, .38);
+      color: inherit;
+      text-align: left;
+      background: transparent;
+      cursor: pointer;
+      transition: background .18s ease, box-shadow .18s ease;
+    }
+
+    .metric-card:last-child {
+      border-right: 0;
+    }
+
+    .metric-card:hover,
+    .metric-card.is-flash {
+      background: rgba(42, 176, 255, .08);
+      box-shadow: inset 0 0 26px rgba(67, 232, 255, .13);
+    }
+
+    .metric-icon {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(67, 232, 255, .58));
+    }
+
+    .metric-title {
+      color: #c7e9ff;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 17px;
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-top: 1px;
+      color: #fff;
+      font-family: "Bahnschrift", "DIN Alternate", "Arial", sans-serif;
+      font-size: 29px;
+      font-weight: 900;
+      line-height: 30px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .metric-value small {
+      color: #cfeeff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric-delta {
+      margin-top: 4px;
+      color: #a6c3d8;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .metric-delta b {
+      margin-left: 6px;
+      color: var(--orange);
+      font-weight: 900;
+    }
+
+    .metric-delta .down {
+      color: var(--green);
+    }
+
+    .panel {
+      border: 1px solid rgba(28, 142, 229, .78);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(3, 26, 58, .83), rgba(1, 15, 36, .92)),
+        url("../assets/generated/quality09/backgrounds/quality09-bg-panel-frame.png") center / 100% 100% no-repeat;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      height: 29px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 14px;
+      border-bottom: 1px solid rgba(76, 190, 255, .18);
+      background: linear-gradient(90deg, rgba(23, 112, 197, .42), rgba(2, 20, 48, .06));
+    }
+
+    .panel-title {
+      color: #bdefff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 0 9px rgba(67, 232, 255, .58);
+      white-space: nowrap;
+    }
+
+    .sub {
+      margin-left: 6px;
+      color: #89b4d1;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .more-btn {
+      min-width: 52px;
+      height: 23px;
+      border: 0;
+      color: #b9ddf6;
+      font-size: 12px;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .more-btn:hover {
+      color: #fff;
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    .panel-body {
+      height: calc(100% - 29px);
+      min-height: 0;
+      padding: 7px;
+    }
+
+    .quality-panel { left: 10px; top: 146px; width: 398px; height: 306px; }
+    .warning-panel { left: 10px; top: 460px; width: 398px; height: 207px; }
+    .recall-panel { left: 10px; top: 675px; width: 398px; height: 219px; }
+    .trace-panel { left: 415px; top: 146px; width: 777px; height: 288px; background-image: linear-gradient(180deg, rgba(3, 26, 58, .83), rgba(1, 15, 36, .92)), url("../assets/generated/quality09/backgrounds/quality09-bg-center-panel.png"); }
+    .batch-panel { left: 415px; top: 441px; width: 777px; height: 148px; background-image: linear-gradient(180deg, rgba(3, 26, 58, .83), rgba(1, 15, 36, .92)), url("../assets/generated/quality09/backgrounds/quality09-bg-center-panel.png"); }
+    .scan-panel { left: 1084px; top: 441px; width: 108px; height: 148px; }
+    .trend-panel { left: 415px; top: 598px; width: 408px; height: 296px; }
+    .map-panel { left: 830px; top: 598px; width: 362px; height: 296px; }
+    .brand-panel { left: 1200px; top: 146px; width: 462px; height: 268px; background-image: linear-gradient(180deg, rgba(3, 26, 58, .83), rgba(1, 15, 36, .92)), url("../assets/generated/quality09/backgrounds/quality09-bg-side-panel.png"); }
+    .radar-panel { left: 1200px; top: 421px; width: 462px; height: 238px; background-image: linear-gradient(180deg, rgba(3, 26, 58, .83), rgba(1, 15, 36, .92)), url("../assets/generated/quality09/backgrounds/quality09-bg-side-panel.png"); }
+    .batch-list-panel { left: 1200px; top: 668px; width: 462px; height: 226px; background-image: linear-gradient(180deg, rgba(3, 26, 58, .83), rgba(1, 15, 36, .92)), url("../assets/generated/quality09/backgrounds/quality09-bg-side-panel.png"); }
+
+    .chart {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .coordinate-chart {
+      cursor: crosshair;
+    }
+
+    .gauge-grid {
+      height: 91px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      margin-bottom: 5px;
+    }
+
+    .gauge-card {
+      position: relative;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .gauge-title {
+      height: 18px;
+      color: #d7f5ff;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .gauge-chart {
+      height: 54px;
+    }
+
+    .gauge-value {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 39px;
+      color: #fff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .gauge-note {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .quality-trend {
+      height: 174px;
+      padding-top: 3px;
+      border-top: 1px solid rgba(82, 174, 246, .15);
+    }
+
+    .tiny-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 18px;
+      color: #b8dbf0;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .legend-inline {
+      display: flex;
+      gap: 10px;
+      color: #8db3d1;
+      font-size: 10px;
+    }
+
+    .legend-inline i {
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+      background: currentColor;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+
+    .data-table th,
+    .data-table td {
+      height: 19px;
+      overflow: hidden;
+      padding: 0 6px;
+      border-bottom: 1px solid rgba(81, 154, 222, .14);
+      color: #cde5f7;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      height: 22px;
+      color: #91c3e2;
+      font-weight: 900;
+      background: rgba(43, 122, 211, .18);
+    }
+
+    .data-table td.num {
+      color: #eaf8ff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      text-align: right;
+    }
+
+    .data-table .ok {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .data-table .warn {
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    .data-table .danger {
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .data-table tbody tr {
+      cursor: pointer;
+      transition: background .16s ease;
+    }
+
+    .data-table tbody tr:hover,
+    .data-table tbody tr.is-active {
+      background: rgba(72, 234, 255, .08);
+    }
+
+    .table-note {
+      display: flex;
+      gap: 16px;
+      margin-top: 4px;
+      color: #9cbbd2;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .warning-panel .data-table th {
+      height: 20px;
+    }
+
+    .warning-panel .data-table td {
+      height: 17px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .recall-body {
+      display: grid;
+      grid-template-rows: 136px 42px;
+      gap: 5px;
+      height: 100%;
+    }
+
+    .recall-panel .data-table th,
+    .recall-panel .data-table td {
+      height: 19px;
+      font-size: 11px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(76, 190, 255, .18);
+    }
+
+    .summary-item {
+      display: grid;
+      place-items: center;
+      border-right: 1px solid rgba(78, 185, 255, .22);
+      color: #9dc3dd;
+      font-size: 11px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .summary-item:last-child {
+      border-right: 0;
+    }
+
+    .summary-item b {
+      display: block;
+      margin-top: 2px;
+      color: #35dcff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 18px;
+      line-height: 18px;
+    }
+
+    .summary-item small {
+      color: #cfe8ff;
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    .trace-flow {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(37, 150, 255, .2), transparent 36%),
+        radial-gradient(circle at 50% 50%, rgba(16, 72, 148, .1), transparent 48%);
+    }
+
+    .trace-line-svg {
+      position: absolute;
+      left: 30px;
+      top: 35px;
+      width: 715px;
+      height: 80px;
+      pointer-events: none;
+    }
+
+    .trace-line-svg path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 11 12;
+      animation: flowDash 2.8s linear infinite;
+    }
+
+    .trace-line-svg .ghost {
+      stroke: rgba(72, 234, 255, .12);
+      stroke-width: 10;
+      stroke-dasharray: none;
+      animation: none;
+    }
+
+    .trace-line-svg .main {
+      stroke: rgba(107, 220, 255, .95);
+      stroke-width: 3;
+      filter: drop-shadow(0 0 7px rgba(72, 234, 255, .85));
+    }
+
+    .trace-arrow {
+      position: absolute;
+      top: 57px;
+      width: 0;
+      height: 0;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-left: 24px solid rgba(111, 221, 255, .75);
+      filter: drop-shadow(0 0 8px rgba(72, 234, 255, .75));
+    }
+
+    .trace-node {
+      position: absolute;
+      width: 104px;
+      display: grid;
+      justify-items: center;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .trace-node img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 9px rgba(72, 234, 255, .66));
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .trace-node strong {
+      display: block;
+      margin-top: 4px;
+      color: #eaffff;
+      font-size: 15px;
+      line-height: 18px;
+      text-shadow: 0 0 8px rgba(72, 234, 255, .62);
+      white-space: nowrap;
+    }
+
+    .trace-node:hover img,
+    .trace-node.is-active img {
+      transform: translateY(-2px) scale(1.04);
+      filter: drop-shadow(0 0 16px rgba(72, 234, 255, .9));
+    }
+
+    .trace-node:hover strong,
+    .trace-node.is-active strong {
+      color: #fff;
+    }
+
+    .trace-card-row {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .trace-card {
+      height: 124px;
+      padding: 8px 8px 6px;
+      text-align: center;
+      border: 1px solid rgba(70, 165, 255, .42);
+      border-radius: 7px;
+      background:
+        linear-gradient(180deg, rgba(5, 44, 88, .66), rgba(2, 19, 45, .76)),
+        url("../assets/generated/quality09/backgrounds/quality09-bg-flow-card.png") center / 100% 100% no-repeat;
+      box-shadow: inset 0 0 18px rgba(72, 234, 255, .08);
+    }
+
+    .trace-card span {
+      display: block;
+      color: #9fc8e1;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .trace-card b {
+      display: block;
+      margin: 4px 0;
+      color: #35dcff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 19px;
+      line-height: 20px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .trace-card em {
+      display: block;
+      color: #c9e2f3;
+      font-style: normal;
+      font-size: 11px;
+      line-height: 17px;
+      white-space: nowrap;
+    }
+
+    .trace-card .state {
+      display: inline-grid;
+      place-items: center;
+      min-width: 72px;
+      height: 20px;
+      margin-top: 2px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 900;
+      border: 1px solid rgba(103, 237, 151, .48);
+      border-radius: 4px;
+      background: rgba(55, 142, 65, .22);
+    }
+
+    .batch-panel .panel-head {
+      justify-content: flex-start;
+      gap: 16px;
+    }
+
+    .batch-meta {
+      display: flex;
+      gap: 21px;
+      color: #b8d5e8;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .batch-meta b {
+      color: var(--yellow);
+      font-size: 12px;
+    }
+
+    .batch-flow {
+      position: relative;
+      height: 100%;
+      padding: 14px 20px 0;
+    }
+
+    .batch-line {
+      position: absolute;
+      left: 52px;
+      right: 52px;
+      top: 37px;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(103, 237, 151, .12), rgba(179, 255, 102, .98), rgba(103, 237, 151, .12));
+      box-shadow: 0 0 13px rgba(145, 255, 98, .8);
+    }
+
+    .batch-steps {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      height: 100%;
+    }
+
+    .step {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 7px;
+      color: #dff4ff;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .step-dot {
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      color: #dfffe6;
+      border: 2px solid rgba(126, 245, 118, .92);
+      border-radius: 50%;
+      background: rgba(29, 102, 59, .78);
+      box-shadow: 0 0 12px rgba(126, 245, 118, .72);
+      font-weight: 900;
+    }
+
+    .step:hover .step-dot,
+    .step.is-active .step-dot {
+      transform: scale(1.08);
+      background: rgba(58, 144, 74, .95);
+    }
+
+    .step-title {
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .step-info {
+      color: #a7c7dd;
+      font-size: 11px;
+      line-height: 17px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .scan-panel .panel-body {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 4px;
+      padding: 5px;
+    }
+
+    .qr {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      border: 2px solid rgba(255, 255, 255, .8);
+      box-shadow: 0 0 9px rgba(72, 234, 255, .28);
+    }
+
+    .scan-panel span {
+      color: #99bad3;
+      font-size: 11px;
+    }
+
+    .scan-panel b {
+      color: #fff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 16px;
+    }
+
+    .trend-body {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      height: 100%;
+      gap: 8px;
+    }
+
+    .trend-stats {
+      display: grid;
+      align-content: center;
+      gap: 12px;
+      padding-left: 2px;
+      color: #94b9d2;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .trend-stat b {
+      display: block;
+      color: #36e8ff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 18px;
+      line-height: 22px;
+    }
+
+    .trend-stat em {
+      color: var(--orange);
+      font-style: normal;
+      font-weight: 900;
+    }
+
+    .map-wrap {
+      position: relative;
+      height: 100%;
+    }
+
+    .map-chart {
+      position: absolute;
+      inset: 0;
+    }
+
+    .map-legend {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      width: 90px;
+      color: #a9cae4;
+      font-size: 10px;
+      line-height: 16px;
+      pointer-events: none;
+    }
+
+    .map-legend div:first-child {
+      color: #d9efff;
+      font-weight: 900;
+    }
+
+    .map-legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 5px;
+      border-radius: 1px;
+      vertical-align: -1px;
+    }
+
+    .south-sea {
+      position: absolute;
+      right: 9px;
+      bottom: 10px;
+      width: 64px;
+      height: 86px;
+      border: 1px solid rgba(137, 188, 226, .55);
+      background: rgba(4, 20, 44, .42);
+      color: #aac6de;
+      font-size: 10px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .south-sea svg {
+      display: block;
+      width: 100%;
+      height: 66px;
+    }
+
+    .brand-body {
+      display: grid;
+      grid-template-columns: 222px 1fr;
+      height: 100%;
+      gap: 8px;
+    }
+
+    .brand-table-wrap {
+      border-right: 1px solid rgba(78, 185, 255, .22);
+      padding-right: 8px;
+    }
+
+    .brand-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+
+    .brand-table th,
+    .brand-table td {
+      height: 18px;
+      padding: 0 4px;
+      border-bottom: 1px solid rgba(81, 154, 222, .13);
+      color: #cde5f7;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .brand-table th {
+      color: #8fbfdf;
+      background: rgba(43, 122, 211, .18);
+    }
+
+    .brand-table td:first-child {
+      width: 30px;
+      color: var(--yellow);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .brand-table td:last-child {
+      text-align: right;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+    }
+
+    .donut-side {
+      display: grid;
+      grid-template-rows: 142px 1fr;
+      min-width: 0;
+    }
+
+    .brand-subtitle {
+      color: #d3efff;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .brand-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid rgba(78, 185, 255, .2);
+    }
+
+    .brand-kpi {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      color: #98bad2;
+      font-size: 11px;
+      border-right: 1px solid rgba(78, 185, 255, .18);
+      white-space: nowrap;
+    }
+
+    .brand-kpi:last-child {
+      border-right: 0;
+    }
+
+    .brand-kpi b {
+      color: #35dcff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 18px;
+      line-height: 22px;
+    }
+
+    .radar-wrap {
+      height: 100%;
+      position: relative;
+    }
+
+    .radar-legend {
+      position: absolute;
+      right: 52px;
+      bottom: 10px;
+      display: grid;
+      gap: 3px;
+      color: #a7cae4;
+      font-size: 10px;
+      pointer-events: none;
+    }
+
+    .radar-legend i {
+      display: inline-block;
+      width: 26px;
+      height: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+      background: currentColor;
+    }
+
+    .batch-list-panel .data-table th {
+      height: 18px;
+      font-size: 10px;
+    }
+
+    .batch-list-panel .data-table td {
+      height: 16px;
+      font-size: 9.5px;
+    }
+
+    .batch-list-panel .panel-body {
+      display: grid;
+      grid-template-rows: 146px 36px;
+      gap: 5px;
+    }
+
+    .mini-footer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(78, 185, 255, .2);
+    }
+
+    .mini-footer div {
+      display: grid;
+      place-items: center;
+      color: #97bad4;
+      font-size: 11px;
+      border-right: 1px solid rgba(78, 185, 255, .18);
+      white-space: nowrap;
+    }
+
+    .mini-footer div:last-child {
+      border-right: 0;
+    }
+
+    .mini-footer b {
+      color: #35dcff;
+      font-family: "Bahnschrift", "DIN Alternate", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 18px;
+    }
+
+    .mini-footer .bad b {
+      color: var(--red);
+    }
+
+    .footer {
+      left: 14px;
+      bottom: 17px;
+      color: rgba(172, 199, 216, .82);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .toast {
+      left: 50%;
+      bottom: 20px;
+      z-index: 30;
+      padding: 8px 16px;
+      color: #eaffff;
+      font-size: 13px;
+      border: 1px solid rgba(72, 234, 255, .45);
+      border-radius: 20px;
+      background: rgba(0, 18, 38, .82);
+      box-shadow: 0 0 18px rgba(72, 234, 255, .28);
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      transition: opacity .18s ease, transform .18s ease;
+      pointer-events: none;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -120; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="screen" aria-label="质量安全与品牌价值交互大屏">
+      <header class="topbar">
+        <div class="brand">北峰蛋业蛋品行业指数展示平台<span class="brand-line"></span></div>
+        <div class="title-wrap"><h1 class="screen-title">质量安全与品牌价值</h1></div>
+        <div class="status">
+          <div class="clock-line"><span id="dateText">2025年5月23日&nbsp;&nbsp;星期五</span><b id="clockText">10:30:45</b></div>
+          <div class="sync-row">数据更新时间：2025-05-23 10:30:00 <span class="normal">数据正常</span></div>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="质量与品牌核心指标">
+        <button class="metric-card" type="button" data-toast="抽检合格率 99.12%，较昨日提升 0.28pct">
+          <img class="metric-icon" src="../assets/generated/quality09/icons/quality09-kpi-pass.png" alt="抽检合格率图标" />
+          <div><div class="metric-title">抽检合格率</div><div class="metric-value">99.12<small>%</small></div><div class="metric-delta">较昨日 <b>+0.28pct ↑</b></div></div>
+        </button>
+        <button class="metric-card" type="button" data-toast="溯源覆盖率 98.76%，全链路记录稳定">
+          <img class="metric-icon" src="../assets/generated/quality09/icons/quality09-kpi-trace.png" alt="溯源覆盖率图标" />
+          <div><div class="metric-title">溯源覆盖率</div><div class="metric-value">98.76<small>%</small></div><div class="metric-delta">较昨日 <b>+0.35pct ↑</b></div></div>
+        </button>
+        <button class="metric-card" type="button" data-toast="破损率 0.28%，冷链节点持续下降">
+          <img class="metric-icon" src="../assets/generated/quality09/icons/quality09-kpi-loss.png" alt="破损率图标" />
+          <div><div class="metric-title">破损率</div><div class="metric-value">0.28<small>%</small></div><div class="metric-delta">较昨日 <b class="down">-0.07pct ↓</b></div></div>
+        </button>
+        <button class="metric-card" type="button" data-toast="药残异常率 0.012%，低于标准线">
+          <img class="metric-icon" src="../assets/generated/quality09/icons/quality09-kpi-abnormal.png" alt="药残异常率图标" />
+          <div><div class="metric-title">药残异常率</div><div class="metric-value">0.012<small>%</small></div><div class="metric-delta">较昨日 <b class="down">-0.003pct ↓</b></div></div>
+        </button>
+        <button class="metric-card" type="button" data-toast="品牌蛋溢价率 18.45%，精品品牌贡献提升">
+          <img class="metric-icon" src="../assets/generated/quality09/icons/quality09-kpi-brand.png" alt="品牌蛋溢价率图标" />
+          <div><div class="metric-title">品牌蛋溢价率</div><div class="metric-value">18.45<small>%</small></div><div class="metric-delta">较昨日 <b>+0.62pct ↑</b></div></div>
+        </button>
+        <button class="metric-card" type="button" data-toast="召回闭环率 100%，今日无逾期处理">
+          <img class="metric-icon" src="../assets/generated/quality09/icons/quality09-kpi-recall.png" alt="召回闭环率图标" />
+          <div><div class="metric-title">召回闭环率</div><div class="metric-value">100.00<small>%</small></div><div class="metric-delta">较昨日 <b style="color:#c9e2f3">--</b></div></div>
+        </button>
+      </section>
+
+      <section class="panel quality-panel">
+        <div class="panel-head"><div class="panel-title">质量检测</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <div class="gauge-grid">
+            <div class="gauge-card"><div class="gauge-title">兽关单位</div><div class="gauge-chart coordinate-chart" id="gaugeUnit"></div><div class="gauge-value">90.6</div><div class="gauge-note">优良</div></div>
+            <div class="gauge-card"><div class="gauge-title">气室高度</div><div class="gauge-chart coordinate-chart" id="gaugeAir"></div><div class="gauge-value">5.8㎜</div><div class="gauge-note">优良</div></div>
+            <div class="gauge-card"><div class="gauge-title">蛋壳强度</div><div class="gauge-chart coordinate-chart" id="gaugeShell"></div><div class="gauge-value">4.32</div><div class="gauge-note">优良</div></div>
+            <div class="gauge-card"><div class="gauge-title">破损率</div><div class="gauge-chart coordinate-chart" id="gaugeBreak"></div><div class="gauge-value">0.28%</div><div class="gauge-note">优良</div></div>
+            <div class="gauge-card"><div class="gauge-title">脏蛋率</div><div class="gauge-chart coordinate-chart" id="gaugeDirty"></div><div class="gauge-value">0.37%</div><div class="gauge-note">优良</div></div>
+          </div>
+          <div class="quality-trend">
+            <div class="tiny-caption">
+              <span>关键质量指标趋势（近30天）</span>
+              <span class="legend-inline"><span><i style="color:#61e6a8"></i>抽关单位</span><span><i style="color:#ffd45b"></i>气室高度</span><span><i style="color:#ff9360"></i>蛋壳强度</span><span><i style="color:#8f85ff"></i>脏蛋率</span></span>
+            </div>
+            <div class="chart coordinate-chart" id="qualityTrendChart" aria-label="关键质量指标趋势图"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel warning-panel">
+        <div class="panel-head"><div class="panel-title">食品安全预警</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <table class="data-table">
+            <thead><tr><th>检测项目</th><th>单位</th><th>检测值</th><th>标准值</th><th>状态</th><th>趋势</th></tr></thead>
+            <tbody id="warningRows"></tbody>
+          </table>
+          <div class="table-note"><span>注：红橙为国家限量，黄线为预警值</span><span><span class="dot" style="color:#64eda1"></span>合格</span><span><span class="dot" style="color:#ffd45b"></span>预警</span><span><span class="dot" style="color:#ff6454"></span>超标</span></div>
+        </div>
+      </section>
+
+      <section class="panel recall-panel">
+        <div class="panel-head"><div class="panel-title">召回事件时间轴</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body recall-body">
+          <table class="data-table">
+            <thead><tr><th>事件时间</th><th>事件类型</th><th>涉及产品</th><th>涉及批次</th><th>影响量(枚)</th><th>处理状态</th></tr></thead>
+            <tbody id="recallRows"></tbody>
+          </table>
+          <div class="summary-strip">
+            <div class="summary-item">本月召回事件<b>5 <small>起</small></b></div>
+            <div class="summary-item">累计影响量<b>49,000 <small>枚</small></b></div>
+            <div class="summary-item">闭环率<b style="color:#50efb1">100.00 <small>%</small></b></div>
+            <div class="summary-item">平均处理时长<b>12.6 <small>小时</small></b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel trace-panel">
+        <div class="panel-head"><div class="panel-title">全链路溯源追踪</div></div>
+        <div class="panel-body trace-flow">
+          <svg class="trace-line-svg" viewBox="0 0 715 80" preserveAspectRatio="none" aria-hidden="true">
+            <path class="ghost" d="M45 42 C130 8 205 8 290 42 S458 76 548 42 S628 9 690 42"></path>
+            <path class="main" d="M45 42 C130 8 205 8 290 42 S458 76 548 42 S628 9 690 42"></path>
+          </svg>
+          <div class="trace-arrow" style="left:145px"></div>
+          <div class="trace-arrow" style="left:276px"></div>
+          <div class="trace-arrow" style="left:407px"></div>
+          <div class="trace-arrow" style="left:538px"></div>
+          <div class="trace-arrow" style="left:669px"></div>
+          <button class="trace-node is-active" type="button" data-node="养殖场" style="left:25px; top:29px"><img src="../assets/generated/quality09/icons/quality09-node-farm.png" alt="养殖场图标" /><strong>养殖场</strong></button>
+          <button class="trace-node" type="button" data-node="分级检测" style="left:155px; top:29px"><img src="../assets/generated/quality09/icons/quality09-node-inspection.png" alt="分级检测图标" /><strong>分级检测</strong></button>
+          <button class="trace-node" type="button" data-node="仓储" style="left:286px; top:29px"><img src="../assets/generated/quality09/icons/quality09-node-warehouse.png" alt="仓储图标" /><strong>仓储</strong></button>
+          <button class="trace-node" type="button" data-node="冷链运输" style="left:417px; top:29px"><img src="../assets/generated/quality09/icons/quality09-node-cold.png" alt="冷链运输图标" /><strong>冷链运输</strong></button>
+          <button class="trace-node" type="button" data-node="交易中心" style="left:548px; top:29px"><img src="../assets/generated/quality09/icons/quality09-node-trade.png" alt="交易中心图标" /><strong>交易中心</strong></button>
+          <button class="trace-node" type="button" data-node="终端客户" style="left:679px; top:29px"><img src="../assets/generated/quality09/icons/quality09-node-customer.png" alt="终端客户图标" /><strong>终端客户</strong></button>
+          <div class="trace-card-row" id="traceCards"></div>
+        </div>
+      </section>
+
+      <section class="panel batch-panel">
+        <div class="panel-head">
+          <div class="panel-title">批次溯源轨迹</div>
+          <div class="batch-meta"><span>批次号：<b>EG250523A001</b></span><span>产品：鲜鸡蛋（A级）</span><span>数量：30,000 枚</span><span>生产日期：2025-05-21</span><span>产地：山东·德州</span></div>
+        </div>
+        <div class="panel-body batch-flow">
+          <div class="batch-line"></div>
+          <div class="batch-steps" id="batchSteps"></div>
+        </div>
+      </section>
+
+      <section class="panel scan-panel">
+        <div class="panel-head"><div class="panel-title" style="font-size:12px;letter-spacing:0">扫码溯源</div></div>
+        <div class="panel-body">
+          <img class="qr" src="../assets/generated/quality09/icons/quality09-qr-trace.png" alt="溯源二维码" />
+          <span>溯源查询次数</span>
+          <b>1,258,632 次</b>
+        </div>
+      </section>
+
+      <section class="panel trend-panel">
+        <div class="panel-head"><div class="panel-title">溯源查询与扫码量趋势</div></div>
+        <div class="panel-body trend-body">
+          <div class="chart coordinate-chart" id="scanTrendChart" aria-label="溯源查询与扫码量趋势图"></div>
+          <div class="trend-stats">
+            <div class="trend-stat">今日扫码量<b>368,542</b>较昨日 <em>+18.62% ↑</em></div>
+            <div class="trend-stat">独立用户数<b>128,965</b>较昨日 <em>+12.37% ↑</em></div>
+            <div class="trend-stat">累计扫码量<b>28,563,247</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel map-panel">
+        <div class="panel-head"><div class="panel-title">质量事件分布地图 <span class="sub">（近30天）</span></div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body map-wrap">
+          <div class="map-chart coordinate-chart" id="qualityMapChart" aria-label="质量事件分布地图"></div>
+          <div class="map-legend"><div>事件数量（起）</div><span><i style="background:#3d83ff"></i>0</span><br><span><i style="background:#64eda1"></i>1-2</span><br><span><i style="background:#ffd45b"></i>3-5</span><br><span><i style="background:#ff9360"></i>6-10</span><br><span><i style="background:#ff6454"></i>&gt;10</span></div>
+          <div class="south-sea">
+            <svg viewBox="0 0 64 66" aria-hidden="true">
+              <path d="M18 8 L28 20 L22 34 L36 49" fill="none" stroke="rgba(139,190,232,.55)" stroke-width="1.4" />
+              <path d="M39 9 L31 24 L44 37 L39 55" fill="none" stroke="rgba(139,190,232,.42)" stroke-width="1.2" />
+              <circle cx="20" cy="16" r="1.6" fill="#48eaff" />
+              <circle cx="35" cy="31" r="1.4" fill="#ffd45b" />
+              <circle cx="41" cy="50" r="1.5" fill="#64eda1" />
+            </svg>
+            南海诸岛
+          </div>
+        </div>
+      </section>
+
+      <section class="panel brand-panel">
+        <div class="panel-head"><div class="panel-title">品牌价值</div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body brand-body">
+          <div class="brand-table-wrap">
+            <div class="brand-subtitle">品牌蛋溢价率TOP10</div>
+            <table class="brand-table">
+              <thead><tr><th>排名</th><th>品牌名称</th><th>溢价率(%)</th></tr></thead>
+              <tbody id="brandRows"></tbody>
+            </table>
+          </div>
+          <div class="donut-side">
+            <div class="chart" id="brandDonutChart" aria-label="品牌蛋市场份额环形图"></div>
+            <div class="brand-kpis">
+              <div class="brand-kpi">复购率<b>42.6%</b><span>较昨日 +1.2pct ↑</span></div>
+              <div class="brand-kpi">投诉率<b>0.035%</b><span>较昨日 -0.006pct ↓</span></div>
+              <div class="brand-kpi">认证证书数量<b>1,256 张</b><span>较昨日 +18张 ↑</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel radar-panel">
+        <div class="panel-head"><div class="panel-title">功能蛋专题 <span class="sub">（溢价率对比）</span></div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body radar-wrap">
+          <div class="chart" id="functionRadarChart" aria-label="功能蛋溢价率雷达图"></div>
+          <div class="radar-legend"><span><i style="color:#79d5ff"></i>溢价率(%)</span><span><i style="color:#ffd45b;border-top:1px dashed currentColor;background:transparent"></i>行业均值(%)</span></div>
+        </div>
+      </section>
+
+      <section class="panel batch-list-panel">
+        <div class="panel-head"><div class="panel-title">批次抽检列表 <span class="sub">（今日）</span></div><button class="more-btn" type="button">更多 〉</button></div>
+        <div class="panel-body">
+          <table class="data-table">
+            <thead><tr><th>批次号</th><th>产品名称</th><th>产地</th><th>抽检项目</th><th>合格率</th><th>检测时间</th><th>结果</th></tr></thead>
+            <tbody id="batchRows"></tbody>
+          </table>
+          <div class="mini-footer">
+            <div>抽检批次<b>356 批</b></div>
+            <div>合格批次<b>352 批</b></div>
+            <div>合格率<b style="color:#50efb1">98.88%</b></div>
+            <div class="bad">不合格批次<b>4 批</b></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">注：数据来源于平台交易、检测、溯源及第三方检测机构，统计口径为当日24:00前数据。</div>
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="../assets/vendor/echarts.min.js"></script>
+  <script src="../assets/data/china-provinces.js"></script>
+  <script>
+    const charts = [];
+    const palette = {
+      cyan: '#48eaff',
+      cyan2: '#8bf7ff',
+      blue: '#4598ff',
+      green: '#64eda1',
+      yellow: '#ffd45b',
+      orange: '#ff9360',
+      red: '#ff6454',
+      purple: '#8f85ff',
+      muted: '#91bad8'
+    };
+
+    const traceCards = [
+      { title: '养殖场数量', value: '2,143 家', detail1: '通过审核', detail2: '2,098 家', state: '已通过' },
+      { title: '检测批次(今日)', value: '12,856 批', detail1: '合格批次', detail2: '12,742 批', state: '合格' },
+      { title: '仓库数量', value: '358 个', detail1: '在库批次', detail2: '3,256 批', state: '正常' },
+      { title: '运输车辆(今日)', value: '3,256 辆', detail1: '温控达标率', detail2: '99.28%', state: '达标' },
+      { title: '交易中心数量', value: '5 个', detail1: '入库批次', detail2: '3,124 批', state: '合格' },
+      { title: '终端门店(全网)', value: '18,652 家', detail1: '今日销售批次', detail2: '3,018 批', state: '可追溯' }
+    ];
+
+    const batchSteps = [
+      { title: '养殖场出栏', info: '05-21 08:30<br>德州·齐河' },
+      { title: '分级检测', info: '05-21 10:15<br>齐河检测中心' },
+      { title: '入库仓储', info: '05-21 12:40<br>德州冷链仓' },
+      { title: '冷链发运', info: '05-21 15:20<br>鲁A·D12345' },
+      { title: '到达交易中心', info: '05-22 07:45<br>北京交易中心' },
+      { title: '终端销售', info: '05-22 10:30<br>北京·海淀门店' }
+    ];
+
+    const warningData = [
+      ['黄曲霉素(B₁)', 'μg/kg', '2.1', '≤10', '合格', '↓'],
+      ['氟苯尼考', 'μg/kg', 'ND', '≤10', '合格', '↓'],
+      ['沙门氏菌', '/25g', '未检出', '不得检出', '合格', '↓'],
+      ['重金属(铅)', 'mg/kg', '0.018', '≤0.2', '合格', '↓'],
+      ['重金属(镉)', 'mg/kg', '0.004', '≤0.05', '合格', '↓'],
+      ['大肠杆菌', 'CFU/g', '<10', '≤100', '合格', '↓'],
+      ['金黄色葡萄球菌', 'CFU/g', '<10', '≤100', '合格', '↓'],
+      ['菌落总数', 'CFU/g', '23', '≤500', '合格', '↓']
+    ];
+
+    const recallData = [
+      ['05-21 09:45', '包装破损', '鲜鸡蛋（A类）', 'EG250520A', '12,000', '已完成'],
+      ['05-18 14:20', '标签错误', '鲜鸡蛋（A类）', 'EG250517B', '8,000', '已完成'],
+      ['05-15 10:30', '质量不合格', '鲜鸡蛋（B类）', 'EG250512A', '5,400', '已完成'],
+      ['05-10 16:40', '货箱污染', '鲜鸡蛋（A类）', 'ED250508A', '6,000', '已完成'],
+      ['05-08 11:15', '运输超温', '鲜鸡蛋（A类）', 'EG250506C', '18,000', '已完成']
+    ];
+
+    const brandData = [
+      ['1', '黄天鹅', '28.73%'],
+      ['2', '正大鲜蛋', '24.65%'],
+      ['3', '圣迪乐', '22.18%'],
+      ['4', '贵妃生', '19.62%'],
+      ['5', '禧闻源', '18.95%'],
+      ['6', '黄岛的鸡蛋', '16.87%'],
+      ['7', '咯咯蛋', '15.43%'],
+      ['8', '柳小蓝', '14.28%'],
+      ['9', '神丹', '13.52%'],
+      ['10', '温氏鲜蛋', '12.31%']
+    ];
+
+    const batchRows = [
+      ['EG250523A001', '鲜鸡蛋（A类）', '山东·德州', '全项', '100%', '05-23 08:15', '合格'],
+      ['EG250523A002', '鲜鸡蛋（A类）', '河北·邯郸', '全项', '100%', '05-23 08:22', '合格'],
+      ['EG250523A003', '鲜鸭蛋（A类）', '江苏·南京', '全项', '100%', '05-23 08:30', '合格'],
+      ['ED250523A004', '鲜鸡蛋（A类）', '安徽·六安', '全项', '100%', '05-23 08:35', '合格'],
+      ['EG250523A005', '鲜鸡蛋（B类）', '河南·南阳', '全项', '98.6%', '05-23 08:40', '合格'],
+      ['EG250523A006', '溏蛋（全温控）', '山东·潍坊', '微生物', '100%', '05-23 08:45', '合格'],
+      ['EP250523A007', '蛋粉（全温控）', '内蒙古·赤峰', '重金属', '100%', '05-23 08:50', '合格'],
+      ['EQ250523A008', '鹌鹑蛋（A类）', '湖北·孝感', '全项', '100%', '05-23 08:55', '合格']
+    ];
+
+    function fitScreen() {
+      const scale = Math.min(window.innerWidth / 1672, window.innerHeight / 941);
+      document.documentElement.style.setProperty('--screen-scale', scale.toFixed(5));
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('is-show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('is-show'), 1700);
+    }
+
+    function initChart(id) {
+      const node = document.getElementById(id);
+      const chart = echarts.init(node, null, { renderer: 'canvas' });
+      charts.push(chart);
+      return chart;
+    }
+
+    function axisTooltip(trigger = 'axis') {
+      return {
+        trigger,
+        backgroundColor: 'rgba(3, 18, 42, .95)',
+        borderColor: 'rgba(72,234,255,.55)',
+        textStyle: { color: '#e8f8ff' },
+        axisPointer: {
+          type: 'cross',
+          lineStyle: { color: 'rgba(139,247,255,.9)', width: 1.2 },
+          crossStyle: { color: 'rgba(139,247,255,.9)', width: 1.2 }
+        }
+      };
+    }
+
+    function baseAxis(type = 'category') {
+      return {
+        type,
+        axisLine: { lineStyle: { color: 'rgba(135,192,229,.32)' } },
+        axisTick: { show: false },
+        axisLabel: { color: '#9fc9e9', fontSize: 10 },
+        splitLine: { lineStyle: { color: 'rgba(92,162,210,.16)' } }
+      };
+    }
+
+    function initMiniGauge(id, value, color) {
+      const chart = initChart(id);
+      chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item', formatter: '{b}: {c}' },
+        series: [{
+          name: '指标值',
+          type: 'gauge',
+          startAngle: 205,
+          endAngle: -25,
+          min: 0,
+          max: 100,
+          radius: '86%',
+          center: ['50%', '62%'],
+          progress: { show: true, width: 7, roundCap: true, itemStyle: { color } },
+          axisLine: { lineStyle: { width: 7, color: [[1, 'rgba(79, 128, 172, .42)']] } },
+          pointer: { show: false },
+          anchor: { show: false },
+          splitLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { show: false },
+          detail: { show: false },
+          title: { show: false },
+          data: [{ value, name: '质量检测' }]
+        }]
+      });
+    }
+
+    function renderTable(targetId, rows, statusIndex = -1) {
+      const target = document.getElementById(targetId);
+      target.innerHTML = rows.map((row, index) => {
+        const cells = row.map((cell, cellIndex) => {
+          let cls = '';
+          if (cellIndex === statusIndex) cls = cell === '合格' || cell === '已完成' ? 'ok' : 'warn';
+          if (/^\d|ND|未/.test(cell)) cls += ' num';
+          return `<td class="${cls.trim()}">${cell}</td>`;
+        }).join('');
+        return `<tr data-row="${index}">${cells}</tr>`;
+      }).join('');
+      target.querySelectorAll('tr').forEach((row) => {
+        row.addEventListener('click', () => {
+          target.querySelectorAll('.is-active').forEach((item) => item.classList.remove('is-active'));
+          row.classList.add('is-active');
+          showToast(row.innerText.replace(/\s+/g, ' / '));
+        });
+      });
+    }
+
+    function initQualityTrend() {
+      const days = ['4-23', '4-28', '5-3', '5-8', '5-13', '5-18', '5-23'];
+      initChart('qualityTrendChart').setOption({
+        backgroundColor: 'transparent',
+        color: [palette.green, palette.yellow, palette.orange, palette.purple],
+        tooltip: axisTooltip(),
+        legend: { show: false },
+        grid: { left: 28, right: 8, top: 14, bottom: 24 },
+        xAxis: { ...baseAxis(), boundaryGap: false, data: days },
+        yAxis: { ...baseAxis('value'), min: 0, max: 100, axisLabel: { color: '#9fc9e9', fontSize: 10 } },
+        series: [
+          { name: '抽关单位', type: 'line', smooth: true, symbol: 'circle', symbolSize: 4, data: [69, 66, 72, 65, 67, 70, 71], lineStyle: { width: 2 } },
+          { name: '气室高度(mm)', type: 'line', smooth: true, symbol: 'circle', symbolSize: 4, data: [43, 46, 42, 45, 43, 46, 44], lineStyle: { width: 2 } },
+          { name: '蛋壳强度(kg/cm²)', type: 'line', smooth: true, symbol: 'circle', symbolSize: 4, data: [9, 8, 10, 9, 8, 9, 10], lineStyle: { width: 2 } },
+          { name: '脏蛋率(%)', type: 'line', smooth: true, symbol: 'circle', symbolSize: 4, data: [21, 20, 21, 19, 20, 21, 22], lineStyle: { width: 2 } }
+        ]
+      });
+    }
+
+    function initScanTrend() {
+      const labels = ['4-23', '4-28', '5-3', '5-8', '5-13', '5-18', '5-23'];
+      initChart('scanTrendChart').setOption({
+        backgroundColor: 'transparent',
+        color: [palette.blue, palette.green],
+        tooltip: axisTooltip(),
+        legend: { top: 0, right: 4, textStyle: { color: '#bdefff', fontSize: 10 }, itemWidth: 14, itemHeight: 6 },
+        grid: { left: 42, right: 12, top: 34, bottom: 28 },
+        xAxis: { ...baseAxis(), data: labels },
+        yAxis: { ...baseAxis('value'), axisLabel: { color: '#9fc9e9', fontSize: 10 } },
+        series: [
+          {
+            name: '扫码查询量',
+            type: 'bar',
+            barWidth: 8,
+            data: [890000, 1040000, 980000, 1160000, 1220000, 1120000, 1280000],
+            itemStyle: {
+              borderRadius: [3, 3, 0, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#4b9cff' },
+                { offset: 1, color: 'rgba(69,152,255,.18)' }
+              ])
+            }
+          },
+          { name: '独立用户数', type: 'line', smooth: true, symbol: 'circle', symbolSize: 5, data: [510000, 580000, 610000, 680000, 760000, 720000, 820000], lineStyle: { width: 2.4 } }
+        ]
+      });
+    }
+
+    function initBrandDonut() {
+      initChart('brandDonutChart').setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...axisTooltip('item'), formatter: '{b}: {d}%' },
+        color: ['#5c9cff', '#5c6f8b'],
+        series: [{
+          name: '品牌市场份额',
+          type: 'pie',
+          radius: ['54%', '72%'],
+          center: ['48%', '54%'],
+          avoidLabelOverlap: false,
+          label: {
+            show: true,
+            position: 'center',
+            formatter: '{pct|28.34%}\n{name|品牌蛋占比}',
+            color: '#e8f8ff',
+            fontWeight: 900,
+            rich: {
+              pct: { color: '#e8f8ff', fontSize: 21, fontWeight: 900, lineHeight: 28 },
+              name: { color: '#d8f1ff', fontSize: 13, fontWeight: 800, lineHeight: 18 }
+            }
+          },
+          emphasis: { scale: true, scaleSize: 4 },
+          itemStyle: { borderColor: '#071b33', borderWidth: 2 },
+          data: [
+            { name: '品牌蛋', value: 28.34 },
+            { name: '普通蛋', value: 71.66 }
+          ]
+        }]
+      });
+    }
+
+    function initRadar() {
+      initChart('functionRadarChart').setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...axisTooltip('item') },
+        radar: {
+          radius: '64%',
+          center: ['49%', '52%'],
+          indicator: [
+            { name: '富硒\n26.8%', max: 35 },
+            { name: '叶黄素\n22.4%', max: 35 },
+            { name: 'Omega-3\n24.6%', max: 35 },
+            { name: '可生食\n19.7%', max: 35 },
+            { name: '有机\n30.5%', max: 35 },
+            { name: '低胆固醇\n21.3%', max: 35 }
+          ],
+          axisName: { color: '#d4efff', fontSize: 11, lineHeight: 16 },
+          splitLine: { lineStyle: { color: 'rgba(92,162,210,.24)' } },
+          splitArea: { areaStyle: { color: ['rgba(72,234,255,.04)', 'rgba(72,234,255,.08)'] } },
+          axisLine: { lineStyle: { color: 'rgba(92,162,210,.22)' } }
+        },
+        series: [
+          {
+            name: '溢价率',
+            type: 'radar',
+            data: [{ value: [26.8, 22.4, 24.6, 19.7, 30.5, 21.3], name: '溢价率' }],
+            areaStyle: { color: 'rgba(72, 156, 255, .22)' },
+            lineStyle: { color: '#79d5ff', width: 2.4 },
+            itemStyle: { color: '#79d5ff' },
+            symbolSize: 5
+          },
+          {
+            name: '行业均值',
+            type: 'radar',
+            data: [{ value: [19, 18, 20, 15, 24, 16], name: '行业均值' }],
+            lineStyle: { color: '#ffd45b', type: 'dashed', width: 1.5 },
+            itemStyle: { color: '#ffd45b' },
+            symbolSize: 4
+          }
+        ]
+      });
+    }
+
+    function initQualityMap() {
+      const chart = initChart('qualityMapChart');
+      const geo = window.CHINA_GEOJSON;
+      if (!geo) {
+        chart.setOption({ title: { text: '地图数据未加载', left: 'center', top: 'center', textStyle: { color: '#e8f8ff' } } });
+        return;
+      }
+      echarts.registerMap('china-quality09', geo);
+      const points = [
+        { name: '山东', value: [117.0, 36.6, 11], type: '包装破损' },
+        { name: '河南', value: [113.6, 34.7, 5], type: '标签错误' },
+        { name: '江苏', value: [118.8, 32.0, 7], type: '温控预警' },
+        { name: '广东', value: [113.3, 23.1, 4], type: '抽检复核' },
+        { name: '四川', value: [104.1, 30.7, 3], type: '运输超温' },
+        { name: '北京', value: [116.4, 39.9, 2], type: '终端反馈' },
+        { name: '湖北', value: [114.3, 30.6, 6], type: '批次追溯' }
+      ];
+      chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: 'rgba(3, 18, 42, .95)',
+          borderColor: 'rgba(72,234,255,.55)',
+          textStyle: { color: '#e8f8ff' },
+          formatter: (params) => {
+            if (params.seriesType === 'effectScatter') return `${params.name}<br/>事件：${params.data.type}<br/>数量：${params.value[2]} 起`;
+            return params.name || '';
+          }
+        },
+        geo: {
+          map: 'china-quality09',
+          roam: false,
+          left: 10,
+          right: 12,
+          top: 8,
+          bottom: 4,
+          itemStyle: {
+            areaColor: 'rgba(20, 75, 135, .48)',
+            borderColor: 'rgba(120, 191, 255, .72)',
+            borderWidth: .8,
+            shadowBlur: 10,
+            shadowColor: 'rgba(52, 157, 255, .32)'
+          },
+          emphasis: {
+            label: { show: false },
+            itemStyle: { areaColor: 'rgba(37, 141, 224, .78)' }
+          }
+        },
+        visualMap: {
+          show: false,
+          min: 0,
+          max: 12,
+          inRange: { color: ['#3d83ff', '#64eda1', '#ffd45b', '#ff9360', '#ff6454'] }
+        },
+        series: [
+          {
+            type: 'map',
+            map: 'china-quality09',
+            geoIndex: 0,
+            data: []
+          },
+          {
+            name: '质量事件',
+            type: 'effectScatter',
+            coordinateSystem: 'geo',
+            rippleEffect: { brushType: 'stroke', scale: 3.6 },
+            symbolSize: (value) => 7 + value[2] * 1.1,
+            itemStyle: {
+              color: (params) => params.value[2] > 9 ? palette.red : params.value[2] > 5 ? palette.orange : params.value[2] > 3 ? palette.yellow : palette.green,
+              shadowBlur: 12,
+              shadowColor: 'rgba(255, 210, 91, .8)'
+            },
+            data: points
+          }
+        ]
+      });
+    }
+
+    function buildTraceCards() {
+      const wrap = document.getElementById('traceCards');
+      wrap.innerHTML = traceCards.map((item) => `
+        <div class="trace-card">
+          <span>${item.title}</span>
+          <b>${item.value}</b>
+          <em>${item.detail1}</em>
+          <b style="font-size:16px;color:#50efb1">${item.detail2}</b>
+          <span class="state">${item.state}</span>
+        </div>
+      `).join('');
+    }
+
+    function buildBatchSteps() {
+      const wrap = document.getElementById('batchSteps');
+      wrap.innerHTML = batchSteps.map((item, index) => `
+        <button class="step ${index === 0 ? 'is-active' : ''}" type="button" data-title="${item.title}">
+          <span class="step-dot">✓</span>
+          <span class="step-title">${item.title}</span>
+          <span class="step-info">${item.info}</span>
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.step').forEach((step) => {
+        step.addEventListener('click', () => {
+          wrap.querySelectorAll('.is-active').forEach((item) => item.classList.remove('is-active'));
+          step.classList.add('is-active');
+          showToast(`溯源节点：${step.dataset.title}`);
+        });
+      });
+    }
+
+    function initInteractions() {
+      document.querySelectorAll('.metric-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          card.classList.add('is-flash');
+          setTimeout(() => card.classList.remove('is-flash'), 500);
+          showToast(card.dataset.toast);
+        });
+      });
+      document.querySelectorAll('.more-btn').forEach((button) => {
+        button.addEventListener('click', () => showToast(`${button.closest('.panel').querySelector('.panel-title').textContent.trim()}：已切换到明细视图`));
+      });
+      document.querySelectorAll('.trace-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          document.querySelectorAll('.trace-node.is-active').forEach((item) => item.classList.remove('is-active'));
+          node.classList.add('is-active');
+          showToast(`全链路节点：${node.dataset.node}`);
+        });
+      });
+    }
+
+    function initMockClock() {
+      let time = new Date('2025-05-23T10:30:45');
+      setInterval(() => {
+        time = new Date(time.getTime() + 1000);
+        const h = String(time.getHours()).padStart(2, '0');
+        const m = String(time.getMinutes()).padStart(2, '0');
+        const s = String(time.getSeconds()).padStart(2, '0');
+        document.getElementById('clockText').textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function init() {
+      fitScreen();
+      initMockClock();
+      initMiniGauge('gaugeUnit', 90.6, palette.green);
+      initMiniGauge('gaugeAir', 82, palette.green);
+      initMiniGauge('gaugeShell', 86, palette.green);
+      initMiniGauge('gaugeBreak', 78, palette.green);
+      initMiniGauge('gaugeDirty', 74, palette.green);
+      initQualityTrend();
+      initScanTrend();
+      initBrandDonut();
+      initRadar();
+      initQualityMap();
+      buildTraceCards();
+      buildBatchSteps();
+      renderTable('warningRows', warningData, 4);
+      renderTable('recallRows', recallData, 5);
+      renderTable('batchRows', batchRows, 6);
+      const brandRows = document.getElementById('brandRows');
+      brandRows.innerHTML = brandData.map((row) => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td></tr>`).join('');
+      brandRows.querySelectorAll('tr').forEach((row) => row.addEventListener('click', () => showToast(`品牌溢价：${row.innerText.replace(/\s+/g, ' / ')}`)));
+      initInteractions();
+      window.addEventListener('resize', () => {
+        fitScreen();
+        charts.forEach((chart) => chart.resize());
+      });
+      setTimeout(() => {
+        charts.forEach((chart) => chart.resize());
+        showToast('点击指标、链路节点或表格行查看互动状态');
+      }, 500);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
