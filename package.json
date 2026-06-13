@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "db:setup": "node scripts/setup-mysql.js"
+    "db:setup": "node scripts/setup-mysql.js",
+    "db:industry": "node scripts/import-industry-data.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
