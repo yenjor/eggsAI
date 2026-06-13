@@ -1,0 +1,1608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08-蛋业景气预警</title>
+  <style>
+    /* chart-crosshair coordinate-chart pointermove --cross-x --cross-y */
+    :root {
+      --screen-w: 1672;
+      --screen-h: 941;
+      --screen-scale: 1;
+      --bg: #001124;
+      --panel: rgba(2, 24, 54, .86);
+      --panel-2: rgba(4, 39, 79, .72);
+      --line: #1cc9ff;
+      --line-soft: rgba(71, 212, 255, .38);
+      --cyan: #55e8ff;
+      --blue: #4c95ff;
+      --text: #e7f8ff;
+      --muted: #95bbd9;
+      --green: #70ee9c;
+      --yellow: #ffd657;
+      --orange: #ff9b3c;
+      --red: #ff6254;
+      --purple: #b078ff;
+      --shadow: 0 0 18px rgba(0, 168, 255, .32), inset 0 0 22px rgba(37, 185, 255, .12);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000711;
+      color: var(--text);
+    }
+
+    body {
+      font-size: 14px;
+      user-select: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(0, 148, 255, .22), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(0, 88, 160, .16), transparent 34%),
+        #000711;
+    }
+
+    .screen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--screen-w) * 1px);
+      height: calc(var(--screen-h) * 1px);
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--screen-scale));
+      transform-origin: center;
+      background:
+        linear-gradient(180deg, rgba(0, 10, 27, .08), rgba(0, 10, 27, .38)),
+        url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-page-tech.png") center / cover no-repeat,
+        var(--bg);
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .screen::before {
+      background:
+        linear-gradient(90deg, transparent 0 29%, rgba(33, 173, 255, .08) 33%, transparent 43% 57%, rgba(33, 173, 255, .08) 67%, transparent 72%),
+        radial-gradient(circle at 50% 48%, rgba(0, 107, 210, .22), transparent 34%);
+      mix-blend-mode: screen;
+    }
+
+    .screen::after {
+      background:
+        linear-gradient(90deg, rgba(74, 225, 255, .16) 0 1px, transparent 1px 60px),
+        linear-gradient(0deg, rgba(74, 225, 255, .08) 0 1px, transparent 1px 48px);
+      opacity: .2;
+      mask-image: radial-gradient(circle at 50% 49%, #000, transparent 68%);
+    }
+
+    .topbar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      height: 54px;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 430px 1fr 430px;
+      align-items: start;
+      padding: 10px 14px 0;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 28px;
+      text-shadow: 0 0 10px rgba(141, 224, 255, .68);
+      white-space: nowrap;
+    }
+
+    .brand-line {
+      position: absolute;
+      left: 0;
+      top: 41px;
+      width: 476px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(56, 225, 255, 0), rgba(88, 237, 255, .92));
+      box-shadow: 0 0 10px rgba(58, 221, 255, .8);
+    }
+
+    .title-wrap {
+      position: relative;
+      height: 54px;
+      margin-top: -2px;
+      background: url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-title-frame.png") center top / 920px 86px no-repeat;
+      text-align: center;
+    }
+
+    .screen-title {
+      margin: 0;
+      padding-top: 5px;
+      color: #fff;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 43px;
+      letter-spacing: 8px;
+      text-shadow:
+        0 0 8px rgba(255, 255, 255, .92),
+        0 0 17px rgba(91, 210, 255, .85),
+        0 3px 0 rgba(19, 62, 109, .9);
+    }
+
+    .status {
+      display: grid;
+      justify-items: end;
+      gap: 6px;
+      color: #d9e9f8;
+      font-size: 16px;
+      line-height: 1;
+      text-align: right;
+    }
+
+    .clock {
+      white-space: nowrap;
+    }
+
+    .clock b {
+      margin-left: 10px;
+      color: #f8fbff;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .sync-row {
+      color: rgba(169, 194, 215, .72);
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+
+    .normal {
+      margin-left: 18px;
+      color: var(--green);
+      font-weight: 800;
+      text-shadow: 0 0 8px rgba(95, 239, 155, .8);
+    }
+
+    .normal::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 9px rgba(95, 239, 155, .9);
+      vertical-align: 1px;
+    }
+
+    .kpi-grid {
+      position: absolute;
+      left: 8px;
+      right: 6px;
+      top: 59px;
+      height: 90px;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .kpi-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 75px 1fr;
+      align-items: center;
+      min-width: 0;
+      padding: 10px 14px 10px 13px;
+      border: 0;
+      border-radius: 8px;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      background:
+        linear-gradient(180deg, rgba(7, 35, 74, .68), rgba(3, 21, 49, .78)),
+        url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-metric-card.png") center / 100% 100% no-repeat;
+      box-shadow: var(--shadow);
+      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+    }
+
+    .kpi-card:hover,
+    .kpi-card.is-active {
+      transform: translateY(-2px);
+      filter: brightness(1.16);
+      box-shadow: 0 0 24px rgba(71, 217, 255, .52), inset 0 0 28px rgba(55, 197, 255, .16);
+    }
+
+    .kpi-card img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(77, 212, 255, .36));
+    }
+
+    .kpi-title {
+      color: #dcefff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .kpi-main {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin-top: 4px;
+    }
+
+    .kpi-value {
+      color: #fff;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+      text-shadow: 0 0 14px rgba(134, 224, 255, .45);
+    }
+
+    .kpi-state {
+      color: var(--green);
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .kpi-state.warning {
+      color: var(--yellow);
+    }
+
+    .kpi-state.weak {
+      color: var(--green);
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      color: #e9f8ff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .up {
+      color: var(--green);
+      font-family: "Fira Code", "Consolas", monospace;
+      font-weight: 800;
+    }
+
+    .down {
+      color: var(--red);
+      font-family: "Fira Code", "Consolas", monospace;
+      font-weight: 800;
+    }
+
+    .warn {
+      color: var(--orange);
+      font-weight: 800;
+    }
+
+    .content {
+      position: absolute;
+      left: 8px;
+      top: 154px;
+      width: 1662px;
+      height: 735px;
+      z-index: 2;
+    }
+
+    .panel {
+      position: absolute;
+      overflow: hidden;
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(2, 31, 68, .78), rgba(2, 18, 44, .87)),
+        url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-panel-frame.png") center / 100% 100% no-repeat;
+      box-shadow: var(--shadow);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 8px;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(80, 232, 255, .13), transparent 18% 82%, rgba(80, 232, 255, .1)),
+        radial-gradient(circle at 50% 0%, rgba(58, 184, 255, .17), transparent 44%);
+    }
+
+    .panel-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 34px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(90, 205, 255, .16);
+    }
+
+    .panel-title {
+      color: #8beeff;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px rgba(64, 211, 255, .68);
+      white-space: nowrap;
+    }
+
+    .panel-sub {
+      color: rgba(210, 231, 246, .72);
+      font-size: 12px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .panel-body {
+      position: relative;
+      z-index: 1;
+      height: calc(100% - 34px);
+      padding: 9px 12px 10px;
+    }
+
+    .more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 44px;
+      min-height: 28px;
+      border: 0;
+      color: #91d9ff;
+      background: transparent;
+      cursor: pointer;
+      transition: color .18s ease, text-shadow .18s ease;
+    }
+
+    .more-btn:hover {
+      color: #fff;
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    #historyPanel { left: 0; top: 0; width: 470px; height: 244px; }
+    #leadingPanel { left: 0; top: 250px; width: 470px; height: 240px; }
+    #riskPanel { left: 0; top: 498px; width: 470px; height: 237px; }
+    #gaugePanel { left: 478px; top: 0; width: 670px; height: 333px; }
+    #contributionPanel { left: 478px; top: 340px; width: 670px; height: 151px; }
+    #industryPanel { left: 478px; top: 498px; width: 336px; height: 237px; }
+    #policyPanel { left: 822px; top: 498px; width: 326px; height: 237px; }
+    #matrixPanel { left: 1156px; top: 0; width: 506px; height: 268px; }
+    #eventPanel { left: 1156px; top: 276px; width: 506px; height: 215px; }
+    #advicePanel { left: 1156px; top: 498px; width: 506px; height: 237px; }
+
+    .chart {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .history-body {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .risk-bands {
+      display: grid;
+      gap: 8px;
+      padding-top: 28px;
+    }
+
+    .band {
+      display: grid;
+      align-content: center;
+      height: 46px;
+      padding-left: 8px;
+      border: 1px solid rgba(80, 188, 255, .26);
+      background: rgba(8, 42, 87, .46);
+      font-size: 12px;
+      line-height: 20px;
+      color: #b4d9ee;
+    }
+
+    .band b {
+      font-size: 13px;
+    }
+
+    .band.hot b { color: var(--red); }
+    .band.safe b { color: var(--green); }
+    .band.low b { color: var(--blue); }
+
+    .chart-caption {
+      position: absolute;
+      left: 95px;
+      top: 8px;
+      z-index: 2;
+      color: #e3f6ff;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .history-legend {
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      z-index: 2;
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: #d8efff;
+      pointer-events: none;
+    }
+
+    .legend-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line::before {
+      content: "";
+      display: block;
+      width: 20px;
+      height: 3px;
+      border-radius: 999px;
+      background: #91caff;
+      box-shadow: 0 0 7px rgba(145, 202, 255, .9);
+    }
+
+    .legend-line.mean::before {
+      height: 0;
+      border-top: 2px dashed var(--yellow);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .leading-table,
+    .matrix-table,
+    .event-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .leading-table th,
+    .leading-table td,
+    .matrix-table th,
+    .matrix-table td,
+    .event-table th,
+    .event-table td {
+      height: 32px;
+      padding: 0 6px;
+      border-bottom: 1px solid rgba(86, 198, 255, .16);
+      color: #dbefff;
+      font-size: 13px;
+      white-space: nowrap;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .leading-table th,
+    .matrix-table th,
+    .event-table th {
+      color: rgba(214, 235, 250, .8);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .leading-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .row-icon {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      flex: 0 0 24px;
+    }
+
+    .spark {
+      width: 108px;
+      height: 26px;
+      display: block;
+    }
+
+    .spark path,
+    .spark polyline {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      height: 100%;
+    }
+
+    .forecast-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(72, 197, 255, .22);
+      border-radius: 7px;
+      background: rgba(4, 30, 63, .58);
+      padding: 9px;
+    }
+
+    .forecast-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e2f5ff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .forecast-value {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .forecast-value strong {
+      color: #7ef1ff;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .forecast-value .state {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .forecast-chart {
+      height: 108px;
+      margin-top: 2px;
+    }
+
+    .gauge-body {
+      position: relative;
+      height: 100%;
+      padding: 0 16px 0;
+      background: url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-center-orbit.png") center 0 / 680px 330px no-repeat;
+    }
+
+    .gauge-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 4px;
+      z-index: 3;
+      color: #f6fbff;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 34px;
+      text-align: center;
+      letter-spacing: 5px;
+      text-shadow: 0 0 14px rgba(118, 220, 255, .62);
+      pointer-events: none;
+    }
+
+    .gauge-chart {
+      position: absolute;
+      left: 58px;
+      right: 58px;
+      top: 38px;
+      height: 250px;
+    }
+
+    .gauge-value {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 150px;
+      z-index: 4;
+      display: grid;
+      justify-items: center;
+      pointer-events: none;
+    }
+
+    .gauge-value strong {
+      color: #a7ffc6;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 78px;
+      font-weight: 900;
+      line-height: .9;
+      letter-spacing: 0;
+      text-shadow:
+        0 0 12px rgba(141, 255, 180, .92),
+        0 0 34px rgba(67, 229, 132, .5);
+    }
+
+    .gauge-value span {
+      margin-top: 12px;
+      color: #b7ffd1;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      text-shadow: 0 0 12px rgba(107, 238, 150, .76);
+    }
+
+    .gauge-band-label {
+      position: absolute;
+      z-index: 4;
+      color: #f8fbff;
+      font-size: 22px;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(142, 231, 255, .78);
+      pointer-events: none;
+    }
+
+    .gauge-band-label.low { left: 135px; top: 178px; color: #aeeeff; }
+    .gauge-band-label.balance { left: 304px; top: 82px; color: #e5fff0; }
+    .gauge-band-label.hot { right: 136px; top: 178px; color: #ffd6cc; }
+
+    .gauge-stats {
+      position: absolute;
+      left: 130px;
+      right: 130px;
+      bottom: 9px;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 34px;
+      border: 1px solid rgba(71, 194, 255, .24);
+      border-radius: 5px;
+      background: rgba(1, 17, 38, .66);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .gauge-stats div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-right: 1px solid rgba(106, 195, 255, .18);
+      color: #d8edff;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .gauge-stats div:last-child {
+      border-right: 0;
+    }
+
+    .waterfall-chart {
+      height: 96px;
+      margin-top: -2px;
+    }
+
+    .industry-list {
+      display: grid;
+      gap: 6px;
+      height: 100%;
+    }
+
+    .industry-head,
+    .industry-row {
+      display: grid;
+      grid-template-columns: 55px 72px 76px 1fr;
+      align-items: center;
+      min-height: 29px;
+      gap: 8px;
+      padding: 0 8px;
+      border: 1px solid rgba(79, 192, 255, .18);
+      border-radius: 6px;
+      background: rgba(2, 28, 60, .5);
+      white-space: nowrap;
+    }
+
+    .industry-head {
+      color: rgba(221, 239, 251, .75);
+      font-size: 12px;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .industry-row {
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    .industry-row:hover,
+    .industry-row.is-active {
+      transform: translateX(2px);
+      border-color: rgba(97, 227, 255, .64);
+      background: rgba(9, 58, 111, .64);
+    }
+
+    .industry-row strong {
+      color: #fff;
+      font-family: "Fira Code", "Consolas", monospace;
+      font-size: 18px;
+      letter-spacing: 0;
+      text-align: center;
+    }
+
+    .position-bar {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(97, 232, 151, .85), rgba(255, 218, 87, .9), rgba(255, 99, 84, .9));
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, .45);
+    }
+
+    .position-dot {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #b9efff;
+      border-radius: 50%;
+      background: #196bd2;
+      box-shadow: 0 0 8px rgba(97, 219, 255, .8);
+      transform: translate(-50%, -50%);
+    }
+
+    .policy-list {
+      display: grid;
+      gap: 5px;
+      height: 100%;
+    }
+
+    .policy-item {
+      display: grid;
+      grid-template-columns: 14px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 29px;
+      padding: 0 7px;
+      border-bottom: 1px solid rgba(86, 198, 255, .14);
+      color: #e5f4ff;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .policy-item::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 8px rgba(255, 214, 76, .85);
+    }
+
+    .policy-item.good::before { background: var(--green); box-shadow: 0 0 8px rgba(112, 238, 156, .85); }
+    .policy-item span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+    .tag {
+      min-width: 36px;
+      padding: 2px 6px;
+      border: 1px solid rgba(84, 190, 255, .38);
+      border-radius: 4px;
+      color: #a9dfff;
+      text-align: center;
+      background: rgba(18, 72, 126, .36);
+      font-size: 11px;
+    }
+
+    .tag.market { color: var(--yellow); border-color: rgba(255, 214, 76, .45); }
+    .tag.consume { color: var(--green); border-color: rgba(112, 238, 156, .45); }
+    .tag.policy { color: #91bdff; border-color: rgba(145, 189, 255, .45); }
+
+    .matrix-table th,
+    .matrix-table td {
+      height: 31px;
+      font-size: 12px;
+    }
+
+    .matrix-table th:nth-child(1),
+    .matrix-table td:nth-child(1) { width: 132px; text-align: left; }
+    .matrix-table th:nth-child(2),
+    .matrix-table td:nth-child(2) { width: 64px; }
+    .matrix-table th:nth-child(3),
+    .matrix-table td:nth-child(3) { width: 66px; }
+    .matrix-table th:nth-child(4),
+    .matrix-table td:nth-child(4) { width: 96px; }
+
+    .matrix-row {
+      cursor: pointer;
+      transition: background .18s ease;
+    }
+
+    .matrix-row:hover,
+    .matrix-row.is-active {
+      background: rgba(16, 78, 134, .48);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 9px rgba(112, 238, 156, .9);
+      vertical-align: middle;
+    }
+
+    .status-dot.concern { background: var(--yellow); box-shadow: 0 0 9px rgba(255, 214, 76, .9); }
+    .status-dot.alert { background: var(--orange); box-shadow: 0 0 9px rgba(255, 155, 60, .9); }
+
+    .matrix-legend {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: #dcecff;
+      font-size: 12px;
+    }
+
+    .matrix-legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 6px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      background: var(--green);
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .matrix-legend .concern::before { background: var(--yellow); }
+    .matrix-legend .alert::before { background: var(--orange); }
+    .matrix-legend .serious::before { background: var(--red); }
+
+    .event-table th,
+    .event-table td {
+      height: 32px;
+      font-size: 12px;
+    }
+
+    .event-table th:nth-child(1),
+    .event-table td:nth-child(1) { width: 58px; }
+    .event-table th:nth-child(2),
+    .event-table td:nth-child(2) { width: 78px; }
+    .event-table th:nth-child(5),
+    .event-table td:nth-child(5) { width: 76px; }
+
+    .event-row {
+      cursor: pointer;
+      transition: background .18s ease;
+    }
+
+    .event-row:hover,
+    .event-row.is-active {
+      background: rgba(18, 80, 139, .48);
+    }
+
+    .level {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 900;
+    }
+
+    .level img {
+      width: 18px;
+      height: 18px;
+    }
+
+    .level.serious { color: var(--red); }
+    .level.warning { color: var(--orange); }
+    .level.attention { color: var(--yellow); }
+
+    .event-type {
+      font-weight: 900;
+    }
+
+    .event-type.red { color: var(--red); }
+    .event-type.orange { color: var(--orange); }
+    .event-type.yellow { color: var(--yellow); }
+
+    .advice-list {
+      display: grid;
+      gap: 6px;
+      height: 100%;
+    }
+
+    .advice-card {
+      display: grid;
+      grid-template-columns: 52px 106px 1fr;
+      align-items: center;
+      min-height: 41px;
+      padding: 4px 9px 4px 7px;
+      border: 0;
+      border-radius: 7px;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      background:
+        linear-gradient(90deg, rgba(0, 39, 78, .62), rgba(4, 31, 64, .86)),
+        url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-advice-blue.png") center / 100% 100% no-repeat;
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .advice-card:nth-child(2) {
+      background-image: linear-gradient(90deg, rgba(66, 37, 9, .56), rgba(4, 31, 64, .86)), url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-advice-orange.png");
+    }
+
+    .advice-card:nth-child(3) {
+      background-image: linear-gradient(90deg, rgba(13, 70, 49, .56), rgba(4, 31, 64, .86)), url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-advice-green.png");
+    }
+
+    .advice-card:nth-child(4) {
+      background-image: linear-gradient(90deg, rgba(63, 31, 91, .56), rgba(4, 31, 64, .86)), url("../../assets/generated/prosperity08/backgrounds/prosperity08-bg-advice-purple.png");
+    }
+
+    .advice-card:hover,
+    .advice-card.is-active {
+      transform: translateX(3px);
+      filter: brightness(1.15);
+    }
+
+    .advice-card img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .advice-card strong {
+      color: #7edcff;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .advice-card:nth-child(2) strong { color: var(--orange); }
+    .advice-card:nth-child(3) strong { color: var(--green); }
+    .advice-card:nth-child(4) strong { color: var(--purple); }
+
+    .advice-card span {
+      color: #dceffc;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .html-crosshair {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .html-crosshair::before,
+    .html-crosshair::after {
+      content: "";
+      position: absolute;
+      z-index: 7;
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(126, 239, 255, .72);
+      box-shadow: 0 0 8px rgba(126, 239, 255, .9);
+    }
+
+    .html-crosshair::before {
+      left: var(--cross-x, 50%);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+    }
+
+    .html-crosshair::after {
+      left: 0;
+      right: 0;
+      top: var(--cross-y, 50%);
+      height: 1px;
+    }
+
+    .html-crosshair.is-hovering::before,
+    .html-crosshair.is-hovering::after {
+      opacity: 1;
+    }
+
+    .footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 40px;
+      padding: 0 15px;
+      color: rgba(179, 203, 222, .62);
+      border-top: 1px solid rgba(81, 185, 255, .16);
+      background: linear-gradient(90deg, rgba(0, 18, 44, .55), rgba(0, 27, 63, .72), rgba(0, 18, 44, .55));
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 54px;
+      z-index: 50;
+      min-width: 260px;
+      max-width: 520px;
+      padding: 12px 18px;
+      border: 1px solid rgba(104, 226, 255, .58);
+      border-radius: 8px;
+      color: #f2fbff;
+      background: rgba(3, 28, 62, .92);
+      box-shadow: 0 0 22px rgba(66, 207, 255, .42);
+      text-align: center;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="screen" aria-label="蛋业景气预警交互大屏">
+      <header class="topbar">
+        <div class="brand">北峰蛋业蛋品行业指数展示平台</div>
+        <div class="brand-line" aria-hidden="true"></div>
+        <div class="title-wrap"><h1 class="screen-title">蛋业景气预警</h1></div>
+        <div class="status">
+          <div class="clock"><span>2025年5月23日　星期五</span><b id="clockText">10:30:45</b></div>
+          <div class="sync-row">数据更新时间：2025-05-23 10:30:00 <span class="normal">数据正常</span></div>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="核心景气指标">
+        <button class="kpi-card is-active" type="button" data-toast="综合景气指数 CEBI 当前为 62.4，处于平衡区间">
+          <img src="../../assets/generated/prosperity08/icons/prosperity08-metric-composite.png" alt="综合景气指数图标" />
+          <div><div class="kpi-title">综合景气指数</div><div class="kpi-main"><span class="kpi-value">62.4</span><span class="kpi-state">平衡</span></div><div class="kpi-sub">较昨日　<span class="up">+2.31 ↑</span></div></div>
+        </button>
+        <button class="kpi-card" type="button" data-toast="产能供给指数 58.3，产能端保持平衡">
+          <img src="../../assets/generated/prosperity08/icons/prosperity08-metric-supply.png" alt="产能供给指数图标" />
+          <div><div class="kpi-title">产能供给指数</div><div class="kpi-main"><span class="kpi-value">58.3</span><span class="kpi-state">平衡</span></div><div class="kpi-sub">较昨日　<span class="up">+1.56 ↑</span></div></div>
+        </button>
+        <button class="kpi-card" type="button" data-toast="成本盈利指数 45.7，盈利端偏弱需关注饲料成本">
+          <img src="../../assets/generated/prosperity08/icons/prosperity08-metric-profit.png" alt="成本盈利指数图标" />
+          <div><div class="kpi-title">成本盈利指数</div><div class="kpi-main"><span class="kpi-value">45.7</span><span class="kpi-state weak">偏弱</span></div><div class="kpi-sub">较昨日　<span class="up">+3.12 ↑</span></div></div>
+        </button>
+        <button class="kpi-card" type="button" data-toast="市场流通指数 64.1，流通效率正常">
+          <img src="../../assets/generated/prosperity08/icons/prosperity08-metric-flow.png" alt="市场流通指数图标" />
+          <div><div class="kpi-title">市场流通指数</div><div class="kpi-main"><span class="kpi-value">64.1</span><span class="kpi-state">平衡</span></div><div class="kpi-sub">较昨日　<span class="up">+2.18 ↑</span></div></div>
+        </button>
+        <button class="kpi-card" type="button" data-toast="消费景气指数 68.9，终端需求维持平衡偏强">
+          <img src="../../assets/generated/prosperity08/icons/prosperity08-metric-consumption.png" alt="消费景气指数图标" />
+          <div><div class="kpi-title">消费景气指数</div><div class="kpi-main"><span class="kpi-value">68.9</span><span class="kpi-state">平衡</span></div><div class="kpi-sub">较昨日　<span class="up">+1.95 ↑</span></div></div>
+        </button>
+        <button class="kpi-card" type="button" data-toast="综合预警等级 III 级，黄色预警，当前保持">
+          <img src="../../assets/generated/prosperity08/icons/prosperity08-warning-level.png" alt="综合预警等级图标" />
+          <div><div class="kpi-title">综合预警等级</div><div class="kpi-main"><span class="kpi-value">III级</span><span class="kpi-state warning">黄色预警</span></div><div class="kpi-sub">较昨日　持平 －</div></div>
+        </button>
+      </section>
+
+      <div class="content">
+        <section class="panel" id="historyPanel">
+          <div class="panel-head"><div class="panel-title">景气指数历史走势</div></div>
+          <div class="panel-body">
+            <div class="chart-caption">中国蛋业景气指数 CEBI</div>
+            <div class="history-legend"><span class="legend-line">CEBI指数</span><span class="legend-line mean">均值(50)</span></div>
+            <div class="history-body">
+              <div class="risk-bands">
+                <div class="band hot"><b>过热区 &gt;75</b></div>
+                <div class="band safe"><b>平衡区</b><span>25-75</span></div>
+                <div class="band low"><b>低迷区 &lt;25</b></div>
+              </div>
+              <div class="chart coordinate-chart" id="historyTrendChart" aria-label="CEBI 历史走势折线图"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="leadingPanel">
+          <div class="panel-head"><div class="panel-title">先行指标</div><div class="panel-sub">（较昨日）　单位：%</div></div>
+          <div class="panel-body html-crosshair">
+            <table class="leading-table" aria-label="先行指标表">
+              <thead><tr><th style="width:142px;text-align:left">指标名称</th><th>最新值</th><th>较昨日</th><th style="width:120px">趋势(30天)</th><th>解读</th></tr></thead>
+              <tbody>
+                <tr><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-leading-breeding.png" alt="" />禽畜补栏指数</span></td><td>101.8</td><td><span class="warn">+2.3↑</span></td><td><svg class="spark" data-color="#7bc5ff" data-values="48,51,53,50,55,57,56,60,62,59,63,66,65,61,58,62"></svg></td><td><span class="up">偏强</span></td></tr>
+                <tr><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-leading-feed.png" alt="" />饲料成本指数</span></td><td>106.4</td><td><span class="warn">+1.8↑</span></td><td><svg class="spark" data-color="#64e6b1" data-values="54,52,56,58,55,60,61,63,62,64,66,65,68,70,69,71"></svg></td><td><span class="up">偏弱</span></td></tr>
+                <tr><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-leading-futures.png" alt="" />期货持仓指数</span></td><td>95.6</td><td><span class="up">-1.2↓</span></td><td><svg class="spark" data-color="#7eea9d" data-values="55,50,52,49,53,51,56,61,58,63,59,64,62,66,65,67"></svg></td><td><span class="up">偏弱</span></td></tr>
+                <tr><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-leading-weather.png" alt="" />天气影响指数</span></td><td>97.3</td><td><span class="up">-0.6↓</span></td><td><svg class="spark" data-color="#8df0a9" data-values="46,49,47,51,50,53,52,57,55,58,56,61,58,62,60,64"></svg></td><td>中性</td></tr>
+                <tr><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-leading-demand.png" alt="" />节假日需求指数</span></td><td>108.2</td><td><span class="warn">+3.6↑</span></td><td><svg class="spark" data-color="#ff735f" data-values="48,50,49,53,55,54,58,57,60,59,62,61,64,63,65,66"></svg></td><td><span class="warn">偏强</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="riskPanel">
+          <div class="panel-head"><div class="panel-title">风险预测</div></div>
+          <div class="panel-body">
+            <div class="risk-grid">
+              <div class="forecast-card">
+                <div class="forecast-title"><span>未来7天景气指数预测</span><span>单位：指数</span></div>
+                <div class="forecast-value"><strong>60.1</strong><span class="state">平衡</span><span class="up">较今日 -2.3</span></div>
+                <div class="forecast-chart coordinate-chart" id="forecast7Chart"></div>
+              </div>
+              <div class="forecast-card">
+                <div class="forecast-title"><span>未来30天景气指数预测</span><span>单位：指数</span></div>
+                <div class="forecast-value"><strong style="color:#7df7a5">58.3</strong><span class="state">平衡</span><span class="up">较今日 -4.1</span></div>
+                <div class="forecast-chart coordinate-chart" id="forecast30Chart"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="gaugePanel">
+          <div class="gauge-body">
+            <div class="gauge-title">中国蛋业景气指数 CEBI</div>
+            <div class="gauge-band-label low">低迷</div>
+            <div class="gauge-band-label balance">平衡</div>
+            <div class="gauge-band-label hot">过热</div>
+            <div class="chart" id="cebiGaugeChart" aria-label="中国蛋业景气指数半圆仪表盘"></div>
+            <div class="gauge-value"><strong id="gaugeValue">62.4</strong><span>平衡</span></div>
+            <div class="gauge-stats"><div>较昨日 <span class="up">+2.31</span></div><div>较上周 <span class="up">+4.76</span></div><div>较上月 <span class="down">-1.28</span></div></div>
+          </div>
+        </section>
+
+        <section class="panel" id="contributionPanel">
+          <div class="panel-head"><div class="panel-title">景气贡献拆解</div><div class="panel-sub">（较昨日变化）　单位：点</div></div>
+          <div class="panel-body"><div class="chart coordinate-chart waterfall-chart" id="contributionChart" aria-label="景气贡献瀑布图"></div></div>
+        </section>
+
+        <section class="panel" id="industryPanel">
+          <div class="panel-head"><div class="panel-title">行业景气对比</div><div class="panel-sub">（今日）</div></div>
+          <div class="panel-body html-crosshair">
+            <div class="industry-list" aria-label="行业景气对比">
+              <div class="industry-head"><span>行业</span><span>景气指数</span><span>较昨日</span><span>位置</span></div>
+              <button class="industry-row is-active" type="button" data-toast="蛋业处于平衡偏强区间，指数 62.4"><span>蛋业</span><strong>62.4</strong><span class="warn">+2.31↑</span><span class="position-bar"><i class="position-dot" style="left:62%"></i></span></button>
+              <button class="industry-row" type="button" data-toast="猪肉景气指数 48.2，位置偏弱"><span>猪肉</span><strong>48.2</strong><span class="up">-1.12↓</span><span class="position-bar"><i class="position-dot" style="left:48%"></i></span></button>
+              <button class="industry-row" type="button" data-toast="鸡肉景气指数 66.7，需求偏强"><span>鸡肉</span><strong>66.7</strong><span class="warn">+1.85↑</span><span class="position-bar"><i class="position-dot" style="left:67%"></i></span></button>
+              <button class="industry-row" type="button" data-toast="水产景气指数 59.3，保持平衡"><span>水产</span><strong>59.3</strong><span class="warn">+0.76↑</span><span class="position-bar"><i class="position-dot" style="left:59%"></i></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="policyPanel">
+          <div class="panel-head"><div class="panel-title">政策/事件动态</div><div class="panel-sub">（近7天）</div></div>
+          <div class="panel-body html-crosshair">
+            <div class="policy-list" aria-label="政策和事件动态">
+              <div class="policy-item"><span>农业农村部：加强蛋品质量安全监管保障中后端稳定</span><span class="tag policy">政策</span><time>05-22</time></div>
+              <div class="policy-item good"><span>饲料原料价格小幅上涨　豆粕、玉米价格震荡上行</span><span class="tag market">市场</span><time>05-21</time></div>
+              <div class="policy-item good"><span>端午节临近　各地蛋品消费需求稳步回升</span><span class="tag consume">消费</span><time>05-20</time></div>
+              <div class="policy-item"><span>国家发改委：关注重要民生商品价格运行情况</span><span class="tag policy">政策</span><time>05-19</time></div>
+              <div class="policy-item"><span>鸡蛋期货主力合约持仓增加　市场预期增强</span><span class="tag market">期货</span><time>05-18</time></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="matrixPanel">
+          <div class="panel-head"><div class="panel-title">预警维度矩阵</div><div class="matrix-legend"><span>正常</span><span class="concern">关注</span><span class="alert">预警</span><span class="serious">严重</span></div></div>
+          <div class="panel-body">
+            <table class="matrix-table" aria-label="预警维度矩阵">
+              <thead><tr><th>维度</th><th>状态</th><th>较昨日</th><th>趋势(7天)</th><th>解读</th></tr></thead>
+              <tbody>
+                <tr class="matrix-row is-active" data-toast="供给端进入关注状态：产能库存边际收紧"><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-dim-supply.png" alt="" />供给端</span></td><td><span class="status-dot concern"></span></td><td><span class="warn">↑</span></td><td><svg class="spark" data-color="#78ed9b" data-values="41,45,44,48,46,47,51,49,53,50,52,56,55"></svg></td><td>供应偏紧</td></tr>
+                <tr class="matrix-row" data-toast="价格端已预警：价格高位运行，需关注回落风险"><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-dim-price.png" alt="" />价格端</span></td><td><span class="status-dot alert"></span></td><td><span class="warn">↑</span></td><td><svg class="spark" data-color="#ffd657" data-values="55,59,57,62,60,66,63,68,65,71,67,72,69"></svg></td><td>价格高位运行</td></tr>
+                <tr class="matrix-row" data-toast="流通端正常：跨区调拨和周转效率稳定"><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-dim-flow.png" alt="" />流通端</span></td><td><span class="status-dot"></span></td><td>－</td><td><svg class="spark" data-color="#75ef9f" data-values="48,47,50,49,51,52,50,53,52,55,54,56,55"></svg></td><td>流通效率正常</td></tr>
+                <tr class="matrix-row" data-toast="质量端正常：质量安全抽检稳定"><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-dim-quality.png" alt="" />质量端</span></td><td><span class="status-dot"></span></td><td>－</td><td><svg class="spark" data-color="#75ef9f" data-values="52,53,51,54,53,55,54,56,55,58,57,59,58"></svg></td><td>质量安全稳定</td></tr>
+                <tr class="matrix-row" data-toast="成本端预警：饲料和人工成本持续走高"><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-dim-cost.png" alt="" />成本端</span></td><td><span class="status-dot alert"></span></td><td><span class="warn">↑</span></td><td><svg class="spark" data-color="#ffd657" data-values="51,54,53,55,58,56,60,59,61,63,62,65,64"></svg></td><td>成本持续走高</td></tr>
+                <tr class="matrix-row" data-toast="数据质量正常：采集完整度和一致性良好"><td><span class="leading-name"><img class="row-icon" src="../../assets/generated/prosperity08/icons/prosperity08-dim-data.png" alt="" />数据质量</span></td><td><span class="status-dot"></span></td><td>－</td><td><svg class="spark" data-color="#75ef9f" data-values="56,55,57,58,56,59,58,60,59,61,60,62,63"></svg></td><td>数据质量良好</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="eventPanel">
+          <div class="panel-head"><div class="panel-title">预警事件</div><div class="panel-sub">（今日）</div><button class="more-btn" type="button" aria-label="查看更多预警事件">更多 ›</button></div>
+          <div class="panel-body">
+            <table class="event-table" aria-label="预警事件表">
+              <thead><tr><th>等级</th><th>事件类型</th><th>预警原因</th><th>影响区域</th><th>发生时间</th></tr></thead>
+              <tbody>
+                <tr class="event-row is-active" data-toast="严重事件：供给紧张，影响河北、山东、河南"><td><span class="level serious"><img src="../../assets/generated/prosperity08/icons/prosperity08-severity-serious.png" alt="" />严重</span></td><td><span class="event-type red">供给紧张</span></td><td>在产存栏下降超阈值，供应偏紧</td><td>河北、山东、河南</td><td>05-23 09:45</td></tr>
+                <tr class="event-row" data-toast="预警事件：全国蛋价连续 5 日高于均值 20%"><td><span class="level warning"><img src="../../assets/generated/prosperity08/icons/prosperity08-severity-warning.png" alt="" />预警</span></td><td><span class="event-type orange">价格高位</span></td><td>全国蛋价连续5日高于均值20%</td><td>全国</td><td>05-23 08:30</td></tr>
+                <tr class="event-row" data-toast="关注事件：饲料原料价格上涨较快"><td><span class="level attention"><img src="../../assets/generated/prosperity08/icons/prosperity08-severity-attention.png" alt="" />关注</span></td><td><span class="event-type yellow">成本上升</span></td><td>饲料原料价格上涨较快</td><td>东北、华北</td><td>05-23 07:50</td></tr>
+                <tr class="event-row" data-toast="关注事件：部分产区到货量波动较大"><td><span class="level attention"><img src="../../assets/generated/prosperity08/icons/prosperity08-severity-attention.png" alt="" />关注</span></td><td><span class="event-type yellow">流通异动</span></td><td>部分产区到货量波动较大</td><td>广东、广西</td><td>05-23 06:20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="advicePanel">
+          <div class="panel-head"><div class="panel-title">建议措施</div><button class="more-btn" type="button" aria-label="查看更多建议措施">更多 ›</button></div>
+          <div class="panel-body">
+            <div class="advice-list" aria-label="建议措施列表">
+              <button class="advice-card is-active" type="button" data-toast="建议措施：加强产能调控，稳定产能供给"><img src="../../assets/generated/prosperity08/icons/prosperity08-action-supply.png" alt="" /><strong>加强产能调控</strong><span>在产存栏偏紧，建议合理补栏，稳定产能供给</span></button>
+              <button class="advice-card" type="button" data-toast="建议措施：关注成本变化，优化配方控制成本"><img src="../../assets/generated/prosperity08/icons/prosperity08-action-cost.png" alt="" /><strong>关注成本变化</strong><span>饲料成本持续上升，建议优化配方，控制成本</span></button>
+              <button class="advice-card" type="button" data-toast="建议措施：优化流通效率，提升周转效率"><img src="../../assets/generated/prosperity08/icons/prosperity08-action-logistics.png" alt="" /><strong>优化流通效率</strong><span>加强区域调拨和冷链运输，提升周转效率</span></button>
+              <button class="advice-card" type="button" data-toast="建议措施：强化质量安全，提升品牌价值"><img src="../../assets/generated/prosperity08/icons/prosperity08-action-quality.png" alt="" /><strong>强化质量安全</strong><span>加强抽检监测，保障质量安全，提升品牌价值</span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span>注：景气指数基于产能、成本、流通、消费等多维数据综合计算，范围0-200，50为均值线；数据来源：农业农村部、国家发改委、行业监测系统、期货交易所等。</span>
+        <span>声明：本平台数据仅供参考，不构成投资建议。</span>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="../../assets/vendor/echarts.min.js"></script>
+  <script>
+    const charts = [];
+    const cyan = '#55e8ff';
+    const blue = '#4c95ff';
+    const green = '#70ee9c';
+    const yellow = '#ffd657';
+    const orange = '#ff9b3c';
+    const red = '#ff6254';
+    const text = '#e7f8ff';
+    const muted = '#95bbd9';
+
+    function fitScreen() {
+      const scale = Math.min(window.innerWidth / 1672, window.innerHeight / 941);
+      document.documentElement.style.setProperty('--screen-scale', String(scale));
+    }
+
+    function makeChart(id, option) {
+      const el = document.getElementById(id);
+      if (!el || !window.echarts) return null;
+      const chart = echarts.init(el, null, { renderer: 'canvas' });
+      chart.setOption(option);
+      charts.push(chart);
+      return chart;
+    }
+
+    function gradient(from, to, x2 = 0, y2 = 1) {
+      return new echarts.graphic.LinearGradient(0, 0, x2, y2, [
+        { offset: 0, color: from },
+        { offset: 1, color: to }
+      ]);
+    }
+
+    function tooltip(trigger = 'axis') {
+      return {
+        trigger,
+        confine: true,
+        backgroundColor: 'rgba(2, 22, 50, .92)',
+        borderColor: 'rgba(97, 221, 255, .55)',
+        borderWidth: 1,
+        textStyle: { color: text, fontSize: 12 },
+        axisPointer: {
+          type: 'cross',
+          lineStyle: { color: 'rgba(125, 239, 255, .88)', width: 1 },
+          crossStyle: { color: 'rgba(125, 239, 255, .88)', width: 1 }
+        }
+      };
+    }
+
+    function axisBase(type = 'category') {
+      return {
+        type,
+        axisLine: { lineStyle: { color: 'rgba(118, 188, 231, .38)' } },
+        axisTick: { show: false },
+        axisLabel: { color: muted, fontSize: 11, margin: 7 },
+        splitLine: { lineStyle: { color: 'rgba(90, 177, 228, .16)', type: 'dashed' } }
+      };
+    }
+
+    function initClock() {
+      const start = new Date(2025, 4, 23, 10, 30, 45);
+      const mountedAt = Date.now();
+      const el = document.getElementById('clockText');
+      setInterval(() => {
+        const now = new Date(start.getTime() + Date.now() - mountedAt);
+        const hms = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+        el.textContent = hms;
+      }, 1000);
+    }
+
+    function renderSparkline(svg) {
+      const values = (svg.dataset.values || '').split(',').map(Number).filter(Number.isFinite);
+      const color = svg.dataset.color || cyan;
+      const w = 108;
+      const h = 26;
+      const pad = 3;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = Math.max(1, max - min);
+      const points = values.map((v, i) => {
+        const x = pad + i * ((w - pad * 2) / Math.max(1, values.length - 1));
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `
+        <polyline points="${points}" stroke="rgba(255,255,255,.22)" stroke-width="5"></polyline>
+        <polyline points="${points}" stroke="${color}" stroke-width="2.3"></polyline>
+      `;
+    }
+
+    function initCharts() {
+      makeChart('historyTrendChart', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip('axis'),
+        grid: { left: 38, right: 14, top: 44, bottom: 24 },
+        xAxis: { ...axisBase(), boundaryGap: false, data: ['2024-05', '', '2024-07', '', '2024-09', '', '2024-11', '', '2025-01', '', '2025-03', '', '2025-05'] },
+        yAxis: { ...axisBase('value'), min: 0, max: 100, interval: 25 },
+        series: [{
+          name: 'CEBI指数',
+          type: 'line',
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 5,
+          data: [50, 60, 56, 44, 36, 48, 60, 46, 61, 55, 50, 36, 41, 34, 39, 45, 43, 58, 62.4],
+          lineStyle: { width: 3, color: '#91caff', shadowBlur: 8, shadowColor: '#91caff' },
+          itemStyle: { color: '#bfe7ff', borderColor: '#3b96ff', borderWidth: 2 },
+          areaStyle: { color: gradient('rgba(74, 166, 255, .26)', 'rgba(74, 166, 255, .02)') },
+          markLine: {
+            symbol: 'none',
+            silent: true,
+            label: { show: false },
+            lineStyle: { color: yellow, type: 'dashed', width: 1 },
+            data: [{ yAxis: 50 }]
+          },
+          markArea: {
+            silent: true,
+            itemStyle: { opacity: .18 },
+            data: [
+              [{ yAxis: 75, itemStyle: { color: red } }, { yAxis: 100 }],
+              [{ yAxis: 25, itemStyle: { color: green } }, { yAxis: 75 }],
+              [{ yAxis: 0, itemStyle: { color: blue } }, { yAxis: 25 }]
+            ]
+          },
+          markPoint: {
+            symbol: 'roundRect',
+            symbolSize: [44, 23],
+            data: [{ coord: [18, 62.4], value: '62.4' }],
+            label: { color: '#fff', fontSize: 13, formatter: '62.4' },
+            itemStyle: { color: 'rgba(22, 76, 160, .92)', borderColor: '#9ed8ff' }
+          }
+        }]
+      });
+
+      makeChart('forecast7Chart', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip('axis'),
+        grid: { left: 28, right: 8, top: 18, bottom: 20 },
+        xAxis: { ...axisBase(), boundaryGap: false, data: ['5-23', '5-24', '5-25', '5-26', '5-27', '5-28', '5-29'] },
+        yAxis: { ...axisBase('value'), min: 0, max: 100, interval: 25 },
+        series: [{ type: 'line', smooth: true, symbolSize: 5, data: [76, 68, 61, 56, 59, 55, 54], lineStyle: { width: 3, color: '#91caff' }, itemStyle: { color: '#9ed8ff' }, areaStyle: { color: gradient('rgba(76,149,255,.25)', 'rgba(76,149,255,.03)') } }]
+      });
+
+      makeChart('forecast30Chart', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip('axis'),
+        grid: { left: 28, right: 8, top: 18, bottom: 20 },
+        xAxis: { ...axisBase(), boundaryGap: false, data: ['05-23', '', '06-02', '', '06-12', '', '06-22'] },
+        yAxis: { ...axisBase('value'), min: 0, max: 100, interval: 25 },
+        series: [{ type: 'line', smooth: true, symbolSize: 4, data: [71, 68, 70, 64, 66, 59, 52, 55, 50, 53, 49, 46], lineStyle: { width: 3, color: '#91caff' }, itemStyle: { color: '#9ed8ff' }, areaStyle: { color: gradient('rgba(76,149,255,.24)', 'rgba(76,149,255,.02)') } }]
+      });
+
+      makeChart('cebiGaugeChart', {
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item', formatter: 'CEBI 指数：62.4<br/>状态：平衡' },
+        series: [{
+          type: 'gauge',
+          min: 0,
+          max: 100,
+          startAngle: 180,
+          endAngle: 0,
+          center: ['50%', '78%'],
+          radius: '104%',
+          splitNumber: 4,
+          pointer: { show: false },
+          progress: { show: false },
+          axisLine: {
+            roundCap: false,
+            lineStyle: {
+              width: 38,
+              color: [
+                [.25, '#2c9af7'],
+                [.5, '#68dc99'],
+                [.75, '#7df0a5'],
+                [1, '#ff6b57']
+              ]
+            }
+          },
+          splitLine: { distance: -47, length: 16, lineStyle: { color: 'rgba(230,250,255,.88)', width: 2 } },
+          axisTick: { distance: -41, length: 7, splitNumber: 5, lineStyle: { color: 'rgba(207,239,255,.42)', width: 1 } },
+          axisLabel: {
+            distance: -6,
+            color: '#dfefff',
+            fontSize: 18,
+            formatter(value) {
+              if (value === 100) return '200';
+              return ['0', '25', '50', '75'].includes(String(value)) ? String(value) : '';
+            }
+          },
+          detail: { show: false },
+          data: [{ value: 62.4, name: '平衡' }]
+        }, {
+          type: 'gauge',
+          min: 0,
+          max: 100,
+          startAngle: 180,
+          endAngle: 0,
+          center: ['50%', '78%'],
+          radius: '78%',
+          pointer: { show: false },
+          axisLine: { lineStyle: { width: 2, color: [[1, 'rgba(97,207,255,.28)']] } },
+          splitLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { show: false },
+          detail: { show: false },
+          data: [{ value: 62.4 }]
+        }]
+      });
+
+      const contribution = [18.6, 12.4, -9.8, 6.3, 11.2, 38.7];
+      let sum = 0;
+      const base = contribution.map((v, i) => {
+        if (i === contribution.length - 1) return 0;
+        const currentBase = v >= 0 ? sum : sum + v;
+        sum += v;
+        return currentBase;
+      });
+      makeChart('contributionChart', {
+        backgroundColor: 'transparent',
+        tooltip: tooltip('axis'),
+        grid: { left: 34, right: 12, top: 24, bottom: 22 },
+        xAxis: { ...axisBase(), data: ['产能供给', '效率', '成本盈利', '品质安全', '流通消费', '合计贡献'] },
+        yAxis: { ...axisBase('value'), min: -20, max: 40, interval: 10 },
+        series: [
+          { type: 'bar', stack: 'total', data: base, itemStyle: { color: 'transparent' }, emphasis: { disabled: true }, tooltip: { show: false } },
+          {
+            name: '贡献',
+            type: 'bar',
+            stack: 'total',
+            barWidth: 52,
+            label: {
+              show: true,
+              position: 'top',
+              color: (p) => p.value < 0 ? red : green,
+              fontWeight: 900,
+              formatter: (p) => `${p.value > 0 ? '+' : ''}${p.value}`
+            },
+            itemStyle: {
+              color: (p) => p.value < 0
+                ? gradient('rgba(255,98,84,.9)', 'rgba(118,38,42,.88)')
+                : p.dataIndex === 5
+                  ? gradient('rgba(55,144,255,.98)', 'rgba(8,59,130,.95)')
+                  : gradient('rgba(126,239,145,.98)', 'rgba(33,105,72,.9)')
+            },
+            data: contribution
+          }
+        ]
+      });
+    }
+
+    function bindInteractions() {
+      document.querySelectorAll('.spark').forEach(renderSparkline);
+
+      document.querySelectorAll('.html-crosshair').forEach((el) => {
+        el.addEventListener('pointermove', (event) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty('--cross-x', `${event.clientX - rect.left}px`);
+          el.style.setProperty('--cross-y', `${event.clientY - rect.top}px`);
+          el.classList.add('is-hovering');
+        });
+        el.addEventListener('pointerleave', () => el.classList.remove('is-hovering'));
+      });
+
+      document.querySelectorAll('.kpi-card').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.kpi-card').forEach(item => item.classList.remove('is-active'));
+          button.classList.add('is-active');
+          showToast(button.dataset.toast || '指标已选中');
+        });
+      });
+
+      document.querySelectorAll('.matrix-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          document.querySelectorAll('.matrix-row').forEach(item => item.classList.remove('is-active'));
+          row.classList.add('is-active');
+          showToast(row.dataset.toast || '预警维度已选中');
+        });
+      });
+
+      document.querySelectorAll('.event-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          document.querySelectorAll('.event-row').forEach(item => item.classList.remove('is-active'));
+          row.classList.add('is-active');
+          showToast(row.dataset.toast || '预警事件已选中');
+        });
+      });
+
+      document.querySelectorAll('.industry-row, .advice-card').forEach((button) => {
+        button.addEventListener('click', () => {
+          const scope = button.parentElement;
+          scope?.querySelectorAll('.is-active').forEach(item => item.classList.remove('is-active'));
+          button.classList.add('is-active');
+          showToast(button.dataset.toast || '条目已选中');
+        });
+      });
+
+      document.querySelectorAll('.policy-item').forEach((item) => {
+        item.addEventListener('click', () => showToast(item.textContent.trim().replace(/\s+/g, ' ')));
+      });
+
+      document.querySelectorAll('.more-btn').forEach((button) => {
+        button.addEventListener('click', () => showToast('已展开更多明细筛选条件'));
+      });
+    }
+
+    let toastTimer = 0;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+    }
+
+    window.addEventListener('resize', () => {
+      fitScreen();
+      charts.forEach(chart => chart.resize());
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fitScreen();
+      initClock();
+      initCharts();
+      bindInteractions();
+      setTimeout(() => charts.forEach(chart => chart.resize()), 120);
+    });
+  </script>
+</body>
+</html>

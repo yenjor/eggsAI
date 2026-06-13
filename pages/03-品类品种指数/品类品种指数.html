@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04-品类品种指数</title>
+  <style>
+    :root {
+      --stage-w: 1672;
+      --stage-h: 941;
+      --scale: 1;
+      --bg: #000914;
+      --panel: rgba(4, 27, 59, .88);
+      --panel2: rgba(6, 42, 84, .72);
+      --cyan: #36e0ff;
+      --cyan2: #69d8ff;
+      --blue: #2f8cff;
+      --yellow: #ffd24a;
+      --orange: #ff9d2f;
+      --red: #ff5a46;
+      --green: #64f2a3;
+      --purple: #9b73ff;
+      --text: #e8f8ff;
+      --muted: #9fc8e8;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 10%, rgba(0, 134, 230, .3), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(0, 80, 150, .2), transparent 42%),
+        #000713;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--stage-w) * 1px);
+      height: calc(var(--stage-h) * 1px);
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--scale));
+      transform-origin: center;
+      background:
+        linear-gradient(180deg, rgba(1, 15, 37, .2), rgba(0, 8, 22, .52)),
+        url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-page-tech.png") center / cover no-repeat,
+        #000b18;
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, transparent 0 49.8%, rgba(54, 224, 255, .08) 50%, transparent 50.2%),
+        linear-gradient(180deg, rgba(54, 224, 255, .08), transparent 9%, transparent 88%, rgba(54, 224, 255, .08));
+      opacity: .55;
+    }
+
+    .header {
+      position: relative;
+      z-index: 2;
+      height: 60px;
+      padding: 10px 14px 0;
+    }
+
+    .brand {
+      position: absolute;
+      left: 14px;
+      top: 11px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #f1fbff;
+      text-shadow: 0 0 12px rgba(54, 224, 255, .72);
+    }
+
+    .title {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 620px;
+      height: 48px;
+      transform: translateX(-50%);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 14px;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(54, 224, 255, .9);
+      background: url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-title-frame.png") center / 100% 100% no-repeat;
+    }
+
+    .status {
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      text-align: right;
+      color: #d4e8fa;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .clock {
+      margin-left: 8px;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .sync {
+      color: #8fa9c8;
+      font-size: 12px;
+    }
+
+    .normal {
+      margin-left: 18px;
+      color: #66f59a;
+      font-weight: 900;
+    }
+
+    .normal::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: #66f59a;
+      box-shadow: 0 0 8px #66f59a;
+      vertical-align: 1px;
+    }
+
+    .metric-strip {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      height: 84px;
+      padding: 0 10px;
+    }
+
+    .metric-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      align-items: center;
+      min-width: 0;
+      padding: 8px 12px 8px 16px;
+      border: 1px solid rgba(28, 156, 255, .46);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(6, 45, 90, .7), rgba(2, 22, 52, .86)),
+        url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-metric-card.png") center / 100% 100% no-repeat;
+      box-shadow: inset 0 0 20px rgba(0, 166, 255, .16);
+      overflow: hidden;
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 28%, rgba(255, 255, 255, .11) 48%, transparent 66%);
+      transform: translateX(-130%);
+      animation: shine 6s ease-in-out infinite;
+    }
+
+    .metric-icon {
+      width: 46px;
+      height: 46px;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(54, 224, 255, .45));
+    }
+
+    .metric-name {
+      color: #c8dcf2;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      margin-top: 2px;
+      color: #fff;
+      font-size: 26px;
+      font-family: "DIN Alternate", "Bahnschrift", "Microsoft YaHei", sans-serif;
+      font-weight: 900;
+      line-height: 1.05;
+      white-space: nowrap;
+      text-shadow: 0 0 10px rgba(99, 216, 255, .35);
+    }
+
+    .metric-value small {
+      margin-left: 4px;
+      color: #d6e8f8;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .change {
+      margin-top: 3px;
+      color: #ff6d4d;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .main {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 398px 1fr 486px;
+      grid-template-rows: 470px 278px;
+      gap: 8px;
+      height: 786px;
+      padding: 8px 10px 0;
+    }
+
+    .left-col,
+    .right-col {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .left-col {
+      grid-template-rows: 184px 190px 204px 174px;
+      grid-row: 1 / 3;
+    }
+
+    .center-top {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .center-bottom {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .right-col {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      grid-template-rows: 210px 250px 292px;
+    }
+
+    .panel {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      padding: 34px 12px 10px;
+      border: 1px solid rgba(0, 169, 255, .58);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(6, 43, 86, .78), rgba(2, 20, 46, .86)),
+        url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-panel-frame.png") center / 100% 100% no-repeat;
+      box-shadow: 0 0 18px rgba(0, 155, 255, .28), inset 0 0 24px rgba(0, 166, 255, .08);
+    }
+
+    .panel-title {
+      position: absolute;
+      left: 12px;
+      right: 10px;
+      top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: 24px;
+      color: #bdf3ff;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 0 0 12px rgba(45, 223, 255, .92);
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 4px;
+      height: 22px;
+      border-radius: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .panel-title span {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .more {
+      border: 0;
+      background: transparent;
+      color: #b9d7ee;
+      cursor: pointer;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .chart {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .category-structure {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .donut-wrap .chart {
+      position: absolute;
+      inset: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      z-index: 2;
+      width: 132px;
+      color: #fff;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      text-shadow: 0 0 9px rgba(54, 224, 255, .78);
+    }
+
+    .donut-center span {
+      display: block;
+      color: #cfefff;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .donut-center b {
+      display: block;
+      margin-top: 10px;
+      font-size: 24px;
+      font-family: "DIN Alternate", "Bahnschrift", "Microsoft YaHei", sans-serif;
+    }
+
+    .legend-list {
+      padding-top: 0;
+      color: #cce8ff;
+      font-size: 11.5px;
+    }
+
+    .legend-list .line {
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      height: 18px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .center-system {
+      position: relative;
+      height: 100%;
+      padding: 0;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(25, 128, 255, .32), transparent 24%),
+        radial-gradient(circle at 50% 50%, rgba(44, 191, 255, .12), transparent 56%),
+        linear-gradient(180deg, rgba(5, 30, 66, .5), rgba(1, 12, 34, .72)),
+        url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-center-system.png") center / cover no-repeat;
+    }
+
+    .system-title {
+      position: absolute;
+      left: 16px;
+      top: 8px;
+      color: #c4f4ff;
+      font-size: 15px;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(54, 224, 255, .8);
+      z-index: 6;
+    }
+
+    .orbit-area {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      top: 2px;
+      bottom: 42px;
+    }
+
+    .orbit-area::before,
+    .orbit-area::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-orbit-rings.png") center / 100% 100% no-repeat;
+      opacity: .96;
+    }
+
+    .orbit-area::after {
+      inset: 58px 172px 50px;
+      background: url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-core-glow.png") center / 100% 100% no-repeat;
+      opacity: .92;
+    }
+
+    .orbit-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .orbit-line {
+      fill: none;
+      stroke: rgba(110, 201, 255, .2);
+      stroke-width: 1.2;
+    }
+
+    .orbit-dash {
+      fill: none;
+      stroke: rgba(255, 255, 255, .58);
+      stroke-dasharray: 6 8;
+      animation: flowDash 9s linear infinite;
+    }
+
+    .spoke {
+      stroke: rgba(255, 193, 65, .7);
+      stroke-width: 1.3;
+      filter: drop-shadow(0 0 6px rgba(255, 193, 65, .55));
+    }
+
+    .core-pie {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 388px;
+      height: 310px;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .core-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 4;
+      width: 156px;
+      height: 138px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(105, 225, 255, .26) 0 24%, rgba(2, 28, 64, .84) 56%, transparent 74%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .egg {
+      width: 48px;
+      height: 64px;
+      margin: 0 auto 4px;
+      border-radius: 50% 50% 46% 46% / 60% 60% 42% 42%;
+      background:
+        radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .95), transparent 20%),
+        linear-gradient(145deg, #fff8ea, #ffc481 58%, #ffe9cf);
+      box-shadow: 0 0 24px rgba(255, 215, 150, .75);
+    }
+
+    .core-egg {
+      display: block;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 0;
+      object-fit: contain;
+      filter: drop-shadow(0 0 16px rgba(255, 214, 135, .72));
+    }
+
+    .core-name {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      text-shadow: 0 0 10px rgba(54, 224, 255, .9);
+      white-space: nowrap;
+    }
+
+    .sector-label {
+      position: absolute;
+      z-index: 5;
+      width: 140px;
+      color: #fff;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .sector-label strong {
+      display: block;
+      font-size: 22px;
+      text-shadow: 0 0 10px currentColor;
+    }
+
+    .sector-icon {
+      display: block;
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 2px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(54, 224, 255, .65));
+    }
+
+    .sector-label b {
+      display: block;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .sector-label small {
+      display: block;
+      color: #c6ddf2;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .ordinary { left: calc(50% - 245px); top: calc(50% - 44px); }
+    .brand-egg { left: calc(50% + 104px); top: calc(50% - 44px); }
+    .function-egg { left: calc(50% - 70px); top: calc(50% + 32px); }
+
+    .function-egg .sector-icon {
+      width: 20px;
+      height: 20px;
+      margin-bottom: 0;
+    }
+
+    .function-egg strong {
+      font-size: 20px;
+    }
+
+    .orbit-node {
+      position: absolute;
+      z-index: 6;
+      width: 86px;
+      min-height: 100px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #f5fbff;
+      text-align: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: transform .18s ease, filter .18s ease;
+    }
+
+    .orbit-node:hover,
+    .orbit-node.active {
+      transform: translate(-50%, -50%) scale(1.05);
+      filter: brightness(1.16);
+    }
+
+    .node-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 2px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .node-name {
+      color: #ffdd70;
+      font-size: 14px;
+      font-weight: 900;
+      text-shadow: 0 0 8px rgba(255, 198, 54, .8);
+      white-space: nowrap;
+    }
+
+    .node-value {
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .powder-node .node-icon {
+      width: 76px;
+      height: 76px;
+    }
+
+    .summary-band {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      align-items: center;
+      width: 385px;
+      height: 30px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(54, 224, 255, .42);
+      border-radius: 14px;
+      background: rgba(3, 26, 58, .78);
+      color: #bfeeff;
+      font-size: 13px;
+      box-shadow: inset 0 0 16px rgba(54, 224, 255, .12);
+    }
+
+    .summary-band b {
+      color: #74ddff;
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 16px;
+    }
+
+    .table-panel {
+      padding-bottom: 8px;
+    }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #dcefff;
+      font-size: 12px;
+      table-layout: fixed;
+    }
+
+    .rank-table th {
+      height: 22px;
+      color: #8fbde2;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(112, 177, 222, .18);
+    }
+
+    .rank-table td {
+      height: 21px;
+      border-bottom: 1px solid rgba(112, 177, 222, .1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-table tbody tr {
+      cursor: pointer;
+    }
+
+    .rank-table tbody tr:hover,
+    .rank-table tbody tr.active {
+      background: rgba(54, 224, 255, .08);
+      color: #fff;
+    }
+
+    .rank-table .idx {
+      color: var(--yellow);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .up {
+      color: #ff664f;
+      font-weight: 900;
+    }
+
+    .sankey-chart {
+      height: 100%;
+    }
+
+    .new-product {
+      display: grid;
+      grid-template-rows: 54px 1fr;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .product-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .product-card {
+      min-width: 0;
+      padding: 8px 6px;
+      border: 1px solid rgba(75, 166, 255, .32);
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(6, 43, 86, .42), rgba(3, 26, 58, .86)),
+        url("../../assets/generated/category04_v2/backgrounds/cat04v2-bg-product-card.png") center / 100% 100% no-repeat;
+      color: #d8efff;
+      font-size: 10.5px;
+      line-height: 1.38;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+
+    .product-card:hover,
+    .product-card.active {
+      border-color: rgba(54, 224, 255, .78);
+      box-shadow: 0 0 16px rgba(54, 224, 255, .26);
+      transform: translateY(-1px);
+    }
+
+    .product-card h4 {
+      margin: 0 0 8px;
+      color: #fff;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 2px 6px;
+      color: #051727;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #77f5ab, #2dbf70);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .footer-note {
+      position: absolute;
+      left: 12px;
+      bottom: 9px;
+      z-index: 3;
+      color: #849eba;
+      font-size: 11px;
+    }
+
+    .tooltip-toast {
+      position: absolute;
+      z-index: 20;
+      right: 18px;
+      bottom: 18px;
+      padding: 8px 14px;
+      color: #eaffff;
+      font-size: 13px;
+      border: 1px solid rgba(54, 224, 255, .45);
+      border-radius: 18px;
+      background: rgba(0, 18, 38, .82);
+      box-shadow: 0 0 18px rgba(54, 224, 255, .28);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .18s ease, transform .18s ease;
+      pointer-events: none;
+    }
+
+    .tooltip-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes shine {
+      0%, 38% { transform: translateX(-130%); }
+      52%, 100% { transform: translateX(130%); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: .45; transform: scale(.96); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -140; }
+    }
+  </style>
+</head>
+<body>
+  <!-- chart-crosshair coordinate-chart pointermove --cross-x --cross-y -->
+  <div class="viewport">
+    <div class="screen" id="screen">
+      <header class="header">
+        <div class="brand">北峰蛋业蛋品行业指数展示平台</div>
+        <div class="title">品类品种指数</div>
+        <div class="status">
+          <div><span id="dateText">2025年5月23日　星期五</span><span class="clock" id="clockText">10:30:45</span></div>
+          <div class="sync">数据更新时间：<span id="syncText">2025-05-23 10:30:00</span><span class="normal">数据正常</span></div>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="品类关键指标">
+        <article class="metric-card"><img class="metric-icon" src="../../assets/generated/category04_v2/icons/cat04v2-metric-trade-amount.png" alt="" /><div><div class="metric-name">品类交易额</div><div class="metric-value" data-count="1287654">0<small>万元</small></div><div class="change">较昨日　+8.62% ↑</div></div></article>
+        <article class="metric-card"><img class="metric-icon" src="../../assets/generated/category04_v2/icons/cat04v2-metric-brand-share.png" alt="" /><div><div class="metric-name">品牌蛋占比</div><div class="metric-value" data-count="28.34">0<small>%</small></div><div class="change">较昨日　+1.86pct ↑</div></div></article>
+        <article class="metric-card"><img class="metric-icon" src="../../assets/generated/category04_v2/icons/cat04v2-metric-function-growth.png" alt="" /><div><div class="metric-name">功能蛋增速</div><div class="metric-value" data-count="32.58">0<small>%</small></div><div class="change">较昨日　+4.23pct ↑</div></div></article>
+        <article class="metric-card"><img class="metric-icon" src="../../assets/generated/category04_v2/icons/cat04v2-metric-edible-premium.png" alt="" /><div><div class="metric-name">可生食溢价率</div><div class="metric-value" data-count="41.26">0<small>%</small></div><div class="change">较昨日　+1.72pct ↑</div></div></article>
+        <article class="metric-card"><img class="metric-icon" src="../../assets/generated/category04_v2/icons/cat04v2-metric-egg-product-volume.png" alt="" /><div><div class="metric-name">蛋制品交易量</div><div class="metric-value" data-count="98765">0<small>吨</small></div><div class="change">较昨日　+6.35% ↑</div></div></article>
+        <article class="metric-card"><img class="metric-icon" src="../../assets/generated/category04_v2/icons/cat04v2-metric-new-products.png" alt="" /><div><div class="metric-name">新品数量</div><div class="metric-value" data-count="156">0<small>款</small></div><div class="change">较昨日　+12 款 ↑</div></div></article>
+      </section>
+
+      <main class="main">
+        <aside class="left-col">
+          <section class="panel">
+            <div class="panel-title"><span>品类结构</span></div>
+            <div class="category-structure">
+              <div class="legend-list">
+                <div style="margin-bottom:5px;color:#d8edff">外圈：交易额占比</div>
+                <div class="line"><i class="swatch" style="color:#5c91e8;background:#5c91e8"></i><span>鸡蛋</span><b>68.12%</b></div>
+                <div class="line"><i class="swatch" style="color:#8bd06d;background:#8bd06d"></i><span>鸭蛋</span><b>12.45%</b></div>
+                <div class="line"><i class="swatch" style="color:#ffc249;background:#ffc249"></i><span>鹅蛋</span><b>7.36%</b></div>
+                <div class="line"><i class="swatch" style="color:#9f7bff;background:#9f7bff"></i><span>鹌鹑蛋</span><b>5.28%</b></div>
+                <div class="line"><i class="swatch" style="color:#53d7d3;background:#53d7d3"></i><span>液蛋</span><b>3.21%</b></div>
+                <div class="line"><i class="swatch" style="color:#ff8a54;background:#ff8a54"></i><span>蛋粉</span><b>2.36%</b></div>
+                <div class="line"><i class="swatch" style="color:#a4c2ff;background:#a4c2ff"></i><span>其他</span><b>1.22%</b></div>
+              </div>
+              <div class="donut-wrap">
+                <div class="chart" id="categoryPieChart"></div>
+                <div class="donut-center"><span>内圈：价值贡献占比</span><b>100%</b></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>普通蛋/品牌蛋/功能蛋市场占比</span></div>
+            <div class="chart" id="shareStackChart"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>功能蛋细分雷达</span></div>
+            <div class="chart" id="functionRadarChart"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>品类交易趋势</span></div>
+            <div class="chart" id="categoryTrendChart"></div>
+          </section>
+        </aside>
+
+        <section class="panel center-system center-top">
+          <div class="system-title">蛋品品类体系</div>
+          <div class="orbit-area">
+            <svg class="orbit-svg" viewBox="0 0 700 430" preserveAspectRatio="none" aria-hidden="true">
+              <ellipse class="orbit-line" cx="350" cy="215" rx="292" ry="170"></ellipse>
+              <ellipse class="orbit-line" cx="350" cy="215" rx="235" ry="132"></ellipse>
+              <ellipse class="orbit-line" cx="350" cy="215" rx="178" ry="96"></ellipse>
+              <ellipse class="orbit-dash" cx="350" cy="215" rx="286" ry="162"></ellipse>
+              <line class="spoke" x1="350" y1="215" x2="350" y2="34"></line>
+              <line class="spoke" x1="350" y1="215" x2="552" y2="95"></line>
+              <line class="spoke" x1="350" y1="215" x2="620" y2="202"></line>
+              <line class="spoke" x1="350" y1="215" x2="552" y2="338"></line>
+              <line class="spoke" x1="350" y1="215" x2="350" y2="384"></line>
+              <line class="spoke" x1="350" y1="215" x2="118" y2="320"></line>
+            </svg>
+            <div class="core-pie chart" id="coreCategoryChart"></div>
+            <div class="core-card"><div><img class="core-egg" src="../../assets/generated/category04_v2/icons/cat04v2-node-core-egg.png" alt="" /><div class="core-name">蛋品品类体系</div></div></div>
+            <div class="sector-label ordinary"><img class="sector-icon" src="../../assets/generated/category04_v2/icons/cat04v2-type-ordinary-egg.png" alt="" /><b>普通蛋</b><strong style="color:#8dc4ff">72.46%</strong><small>价值贡献：62.31%</small></div>
+            <div class="sector-label brand-egg"><img class="sector-icon" src="../../assets/generated/category04_v2/icons/cat04v2-type-brand-egg.png" alt="" /><b>品牌蛋</b><strong style="color:#8df5ba">19.85%</strong><small>价值贡献：27.49%</small></div>
+            <div class="sector-label function-egg"><img class="sector-icon" src="../../assets/generated/category04_v2/icons/cat04v2-type-function-egg.png" alt="" /><b>功能蛋</b><strong style="color:#b998ff">7.69%</strong><small>价值贡献：10.20%</small></div>
+            <button class="orbit-node active" data-category="鸡蛋" style="left:50%;top:12%"><img class="node-icon" src="../../assets/generated/category04_nodes_v3/icons/cat04node-v3-chicken-egg.png" alt="" /><div class="node-name">鸡蛋</div><div class="node-value">68.12%</div></button>
+            <button class="orbit-node" data-category="鸭蛋" style="left:77%;top:18%"><img class="node-icon" src="../../assets/generated/category04_nodes_v3/icons/cat04node-v3-duck-egg.png" alt="" /><div class="node-name">鸭蛋</div><div class="node-value">12.45%</div></button>
+            <button class="orbit-node" data-category="鹅蛋" style="left:88%;top:49%"><img class="node-icon" src="../../assets/generated/category04_nodes_v3/icons/cat04node-v3-goose-egg.png" alt="" /><div class="node-name">鹅蛋</div><div class="node-value">7.36%</div></button>
+            <button class="orbit-node" data-category="鹌鹑蛋" style="left:80%;top:76%"><img class="node-icon" src="../../assets/generated/category04_nodes_v3/icons/cat04node-v3-quail-eggs.png" alt="" /><div class="node-name">鹌鹑蛋</div><div class="node-value">5.28%</div></button>
+            <button class="orbit-node powder-node" data-category="蛋粉" style="left:50%;top:87%"><img class="node-icon" src="../../assets/generated/category04_nodes_v3/icons/cat04node-v3-egg-powder.png" alt="" /><div class="node-name">蛋粉</div><div class="node-value">2.36%</div></button>
+            <button class="orbit-node" data-category="液蛋" style="left:13%;top:66%"><img class="node-icon" src="../../assets/generated/category04_nodes_v3/icons/cat04node-v3-liquid-egg.png" alt="" /><div class="node-name">液蛋</div><div class="node-value">3.21%</div></button>
+          </div>
+          <div class="summary-band"><span>合计交易额：<b>1,287,654</b> 万元</span><span>合计价值贡献：<b>100%</b></span></div>
+        </section>
+
+        <section class="center-bottom">
+          <section class="panel table-panel">
+            <div class="panel-title"><span>品牌蛋TOP10 <small style="font-size:12px;color:#c2d8ee">（按交易额）</small></span></div>
+            <table class="rank-table" aria-label="品牌蛋TOP10">
+              <thead><tr><th style="width:42px">排名</th><th>品牌名称</th><th>交易额</th><th>占品牌蛋交易额比</th><th>较昨日</th></tr></thead>
+              <tbody id="brandRows"></tbody>
+            </table>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><span>出口蛋品品类流向 <small style="font-size:12px;color:#c2d8ee">（近30天）</small></span></div>
+            <div class="chart sankey-chart" id="exportSankeyChart"></div>
+          </section>
+        </section>
+
+        <aside class="right-col">
+          <section class="panel">
+            <div class="panel-title"><span>价格指标</span><button class="more" data-more="价格指标">更多 ›</button></div>
+            <div class="chart" id="priceIndexChart"></div>
+          </section>
+          <section class="panel">
+            <div style="display:grid;grid-template-columns:1fr 1.18fr;gap:8px;height:100%">
+              <div style="display:grid;grid-template-rows:24px 1fr;min-height:0">
+                <div style="color:#d8edff;font-size:13px;font-weight:900;margin:2px 0 4px">品牌蛋 vs 普通蛋 价差趋势</div>
+                <div class="chart" id="premiumTrendChart"></div>
+              </div>
+              <div style="display:grid;grid-template-rows:24px 1fr;min-height:0">
+                <div style="color:#d8edff;font-size:13px;font-weight:900;margin:2px 0 4px">功能蛋价格梯度 <small style="color:#9fc8e8">（当前均价 元/斤）</small></div>
+                <div class="chart" id="functionPriceChart"></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-title"><span>新品上市追踪</span><button class="more" data-more="新品上市追踪">更多 ›</button></div>
+            <div class="new-product">
+              <div class="chart" id="newProductTimelineChart"></div>
+              <div class="product-cards" id="productCards"></div>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <div class="footer-note">注：数据来源于平台交易、监测、检测及合作机构，统计口径为当日有效数据，部分数据为估算值，仅供参考。</div>
+      <div class="tooltip-toast" id="toast">已切换</div>
+    </div>
+  </div>
+
+  <script src="../../assets/vendor/echarts.min.js"></script>
+  <script>
+    const screenEl = document.getElementById('screen');
+    const toast = document.getElementById('toast');
+    const charts = [];
+    const referenceClockStart = new Date(2025, 4, 23, 10, 30, 45);
+    const realClockStart = Date.now();
+
+    function fitScreen() {
+      const scale = Math.min(window.innerWidth / 1672, window.innerHeight / 941);
+      document.documentElement.style.setProperty('--scale', scale.toFixed(5));
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 1600);
+    }
+
+    function tickClock() {
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const pad = (v) => String(v).padStart(2, '0');
+      const now = new Date(referenceClockStart.getTime() + Date.now() - realClockStart);
+      const dateText = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日　${weekdays[now.getDay()]}`;
+      const timeText = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      document.getElementById('dateText').textContent = dateText;
+      document.getElementById('clockText').textContent = timeText;
+      document.getElementById('syncText').textContent = '2025-05-23 10:30:00';
+    }
+
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count);
+        const isFloat = String(el.dataset.count).includes('.');
+        const suffix = el.innerHTML.includes('<small') ? el.innerHTML.slice(el.innerHTML.indexOf('<small')) : '';
+        const start = performance.now();
+        const duration = 1200;
+        function tick(now) {
+          const p = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          let value = target * eased;
+          if (target > 10000) value = Math.round(value).toLocaleString('en-US');
+          else if (isFloat) value = value.toFixed(2);
+          else value = Math.round(value).toLocaleString('en-US');
+          el.innerHTML = `${value}${suffix}`;
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function makeChart(id) {
+      const el = document.getElementById(id);
+      const chart = echarts.init(el, null, { renderer: 'canvas' });
+      charts.push(chart);
+      return chart;
+    }
+
+    function resizeCharts() {
+      charts.forEach((chart) => chart.resize());
+    }
+
+    function tooltip(trigger = 'axis') {
+      return {
+        trigger,
+        backgroundColor: 'rgba(3, 16, 39, .94)',
+        borderColor: 'rgba(54,224,255,.55)',
+        textStyle: { color: '#e8f8ff' },
+        axisPointer: {
+          type: 'cross',
+          lineStyle: { color: 'rgba(135,246,255,.9)', width: 1.2 },
+          crossStyle: { color: 'rgba(135,246,255,.9)', width: 1.2 },
+          label: { backgroundColor: 'rgba(3, 30, 62, .94)' }
+        }
+      };
+    }
+
+    function categoryAxis(data, extra = {}) {
+      return {
+        type: 'category',
+        data,
+        boundaryGap: extra.boundaryGap ?? false,
+        axisLine: { lineStyle: { color: 'rgba(135,192,229,.32)' } },
+        axisTick: { show: false },
+        axisLabel: { color: '#9fc9e9', fontSize: extra.fontSize || 10 },
+        splitLine: { show: extra.splitLine || false, lineStyle: { color: 'rgba(92,162,210,.15)' } }
+      };
+    }
+
+    function valueAxis(extra = {}) {
+      return {
+        type: 'value',
+        min: extra.min,
+        max: extra.max,
+        interval: extra.interval,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: '#9fc9e9', fontSize: extra.fontSize || 10 },
+        splitLine: { lineStyle: { color: 'rgba(92,162,210,.16)' } }
+      };
+    }
+
+    function lineSeries(name, data, color, extra = {}) {
+      return {
+        name,
+        type: 'line',
+        smooth: true,
+        symbol: extra.symbol || 'circle',
+        symbolSize: extra.symbolSize || 5,
+        data,
+        itemStyle: { color },
+        lineStyle: { color, width: extra.width || 2, shadowColor: color, shadowBlur: 8 },
+        areaStyle: extra.area ? { color: extra.area } : undefined
+      };
+    }
+
+    function barGradient(colors = ['#67d9ff', '#1d73dc']) {
+      return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: colors[0] },
+        { offset: 1, color: colors[1] }
+      ]);
+    }
+
+    function initCharts() {
+      const categoryPie = makeChart('categoryPieChart');
+      categoryPie.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip('item'),
+        color: ['#5c91e8', '#8bd06d', '#ffc249', '#9f7bff', '#53d7d3', '#ff8a54', '#a4c2ff'],
+        series: [{
+          type: 'pie',
+          radius: ['50%', '82%'],
+          center: ['50%', '50%'],
+          avoidLabelOverlap: true,
+          label: { show: false },
+          itemStyle: { borderColor: '#05152e', borderWidth: 2 },
+          data: [
+            { name: '鸡蛋', value: 68.12 },
+            { name: '鸭蛋', value: 12.45 },
+            { name: '鹅蛋', value: 7.36 },
+            { name: '鹌鹑蛋', value: 5.28 },
+            { name: '液蛋', value: 3.21 },
+            { name: '蛋粉', value: 2.36 },
+            { name: '其他', value: 1.22 }
+          ]
+        }, {
+          type: 'pie',
+          radius: ['0%', '44%'],
+          center: ['50%', '50%'],
+          silent: true,
+          label: { show: false },
+          data: [{ value: 100, itemStyle: { color: 'rgba(3,20,46,.86)' } }]
+        }]
+      });
+
+      const shareStack = makeChart('shareStackChart');
+      shareStack.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip(),
+        legend: { top: 0, right: 0, textStyle: { color: '#bfefff', fontSize: 10 }, itemWidth: 10, itemHeight: 7 },
+        grid: { left: 28, right: 10, top: 38, bottom: 22 },
+        xAxis: categoryAxis(['12月', '1月', '2月', '3月', '4月', '5月'], { boundaryGap: true }),
+        yAxis: valueAxis({ min: 0, max: 100, interval: 20 }),
+        series: [
+          { name: '普通蛋', type: 'bar', stack: 'total', data: [83.6, 81.2, 79.1, 77.3, 75.8, 73.7], itemStyle: { color: '#3a87dc' }, label: { show: true, color: '#dff8ff', fontSize: 10 } },
+          { name: '品牌蛋', type: 'bar', stack: 'total', data: [12.4, 13.8, 15.3, 16.8, 18.5, 19.6], itemStyle: { color: '#5cc58a' }, label: { show: true, color: '#dff8ff', fontSize: 10 } },
+          { name: '功能蛋', type: 'bar', stack: 'total', data: [4.0, 5.0, 5.6, 5.9, 5.7, 6.7], itemStyle: { color: '#ffb23f' }, label: { show: true, color: '#dff8ff', fontSize: 10 } }
+        ]
+      });
+
+      const radar = makeChart('functionRadarChart');
+      radar.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip('item'),
+        radar: {
+          center: ['50%', '50%'],
+          radius: '62%',
+          axisName: { color: '#dff4ff', fontSize: 12 },
+          indicator: [
+            { name: '富硒\n76.4', max: 100 },
+            { name: 'DHA\n82.1', max: 100 },
+            { name: '叶黄素\n68.3', max: 100 },
+            { name: 'Omega-3\n79.6', max: 100 },
+            { name: '低胆固醇\n63.2', max: 100 },
+            { name: '有机\n85.7', max: 100 }
+          ],
+          splitNumber: 5,
+          splitLine: { lineStyle: { color: 'rgba(102,190,255,.23)' } },
+          splitArea: { areaStyle: { color: ['rgba(54,224,255,.04)', 'rgba(54,224,255,.09)'] } },
+          axisLine: { lineStyle: { color: 'rgba(102,190,255,.28)' } }
+        },
+        series: [{
+          type: 'radar',
+          data: [{ value: [76.4, 82.1, 68.3, 79.6, 63.2, 85.7], name: '功能蛋细分雷达' }],
+          symbolSize: 5,
+          itemStyle: { color: '#ffd24a' },
+          lineStyle: { color: '#62b8ff', width: 2.4, shadowBlur: 8, shadowColor: '#62b8ff' },
+          areaStyle: { color: 'rgba(47,140,255,.28)' }
+        }]
+      });
+
+      const trend = makeChart('categoryTrendChart');
+      trend.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip(),
+        legend: { top: 0, right: 0, textStyle: { color: '#bfefff', fontSize: 10 }, itemWidth: 12, itemHeight: 3 },
+        grid: { left: 36, right: 8, top: 28, bottom: 24 },
+        xAxis: categoryAxis(['2024-12', '2025-01', '2025-02', '2025-03', '2025-04', '2025-05']),
+        yAxis: valueAxis({ min: 0, max: 1000000, interval: 200000 }),
+        series: [
+          lineSeries('鸡蛋', [780000, 760000, 890000, 860000, 842000, 875862], '#79c6ff', { width: 2.4 }),
+          lineSeries('鸭蛋', [130000, 142000, 150000, 152000, 158000, 160279], '#8bd06d'),
+          lineSeries('鹅蛋', [84000, 86000, 90000, 92000, 92800, 94703], '#ffc249'),
+          lineSeries('鹌鹑蛋', [58000, 60200, 62500, 64000, 65500, 67921], '#9f7bff'),
+          lineSeries('液蛋', [31000, 33400, 35600, 38000, 39800, 41291], '#53d7d3'),
+          lineSeries('蛋粉', [21600, 23500, 25100, 26800, 28900, 30383], '#ff8a54')
+        ]
+      });
+
+      const core = makeChart('coreCategoryChart');
+      core.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip('item'),
+        color: ['#4f95ff', '#5fd48f', '#8d66ff'],
+        series: [{
+          name: '蛋品体系',
+          type: 'pie',
+          radius: ['42%', '76%'],
+          center: ['50%', '50%'],
+          startAngle: 210,
+          minAngle: 15,
+          label: { show: false },
+          itemStyle: { borderColor: 'rgba(148,220,255,.28)', borderWidth: 2, shadowBlur: 18, shadowColor: 'rgba(54,224,255,.35)' },
+          emphasis: { scale: true, scaleSize: 6 },
+          data: [
+            { name: '普通蛋', value: 72.46 },
+            { name: '品牌蛋', value: 19.85 },
+            { name: '功能蛋', value: 7.69 }
+          ]
+        }]
+      });
+
+      const price = makeChart('priceIndexChart');
+      price.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip(),
+        legend: { top: 2, right: 0, textStyle: { color: '#bfefff', fontSize: 10 }, itemWidth: 12, itemHeight: 3 },
+        grid: { left: 35, right: 72, top: 38, bottom: 26 },
+        xAxis: categoryAxis(['4-23', '4-30', '5-7', '5-14', '5-21']),
+        yAxis: valueAxis({ min: 0, max: 8, interval: 2 }),
+        series: [
+          lineSeries('鸡蛋', [5.8, 6.6, 6.7, 6.8, 7.0], '#7ee8e8'),
+          lineSeries('鸭蛋', [4.6, 5.2, 5.1, 5.2, 5.48], '#ffbf3f'),
+          lineSeries('鹅蛋', [2.8, 3.2, 3.1, 3.3, 3.45], '#54d8e8'),
+          lineSeries('鹌鹑蛋', [1.9, 2.1, 2.0, 2.1, 2.18], '#f27fd3')
+        ],
+        graphic: [
+          { type: 'text', right: 8, top: 58, style: { text: '最新价\n5.48\n6.28\n7.65\n9.12', fill: '#bfefff', font: '12px Microsoft YaHei', lineHeight: 22 } }
+        ]
+      });
+
+      const premium = makeChart('premiumTrendChart');
+      premium.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip(),
+        legend: { top: 0, left: 0, textStyle: { color: '#bfefff', fontSize: 9 }, itemWidth: 12, itemHeight: 3 },
+        grid: { left: 28, right: 22, top: 34, bottom: 24 },
+        xAxis: categoryAxis(['4-23', '4-30', '5-7', '5-14', '5-21'], { fontSize: 9 }),
+        yAxis: valueAxis({ min: 0, max: 9, interval: 2, fontSize: 9 }),
+        series: [
+          lineSeries('品牌蛋均价', [6.2, 6.5, 6.8, 7.1, 7.6], '#ffb23f', { width: 2.3 }),
+          lineSeries('普通蛋均价', [5.0, 5.1, 5.2, 5.5, 5.9], '#66dc9d', { width: 2.3 }),
+          { name: '价差', type: 'bar', yAxisIndex: 0, data: [1.2, 1.4, 1.6, 1.6, 1.7], barWidth: 7, itemStyle: { color: barGradient(['#ffa35a', '#2f8cff']) } }
+        ]
+      });
+
+      const functionPrice = makeChart('functionPriceChart');
+      functionPrice.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip('axis'),
+        grid: { left: 64, right: 30, top: 20, bottom: 18 },
+        xAxis: valueAxis({ min: 0, max: 8, interval: 2, fontSize: 9 }),
+        yAxis: { type: 'category', inverse: true, data: ['普通蛋', '富硒蛋', 'DHA蛋', '叶黄素蛋', 'Omega-3蛋', '有机蛋', '可生食蛋'], axisLabel: { color: '#d4eaff', fontSize: 9, width: 58, overflow: 'truncate' }, axisTick: { show: false }, axisLine: { show: false } },
+        series: [
+          { name: '均价', type: 'bar', data: [5.48, 6.08, 6.33, 6.43, 6.63, 7.28, 7.74], barWidth: 13, itemStyle: { color: barGradient(['#72c4ff', '#395fb5']) }, label: { show: true, position: 'right', distance: 3, color: '#dff8ff', fontSize: 9 } },
+          { name: '溢价', type: 'bar', data: [0, .6, .85, .95, 1.15, 1.8, 2.26], barWidth: 13, barGap: '-100%', itemStyle: { color: 'rgba(91,222,179,.55)' }, label: { show: false } }
+        ]
+      });
+
+      const exportSankey = makeChart('exportSankeyChart');
+      exportSankey.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip('item'),
+        color: ['#ffbf3f', '#62c7ff', '#ff7f5c', '#7edb8f', '#8d7bff', '#36e0ff'],
+        series: [{
+          type: 'sankey',
+          left: 6,
+          right: 6,
+          top: 8,
+          bottom: 4,
+          nodeWidth: 12,
+          nodeGap: 10,
+          draggable: false,
+          label: { color: '#dff8ff', fontSize: 11 },
+          lineStyle: { color: 'gradient', opacity: .45, curveness: .52 },
+          emphasis: { focus: 'adjacency' },
+          data: [
+            { name: '鸡蛋 38,526' }, { name: '鸭蛋 12,847' }, { name: '鹅蛋 8,652' }, { name: '鹌鹑蛋 4,268' }, { name: '液蛋 6,321' }, { name: '蛋粉 5,987' },
+            { name: '中国香港 18,526' }, { name: '日本 16,204' }, { name: '美国 12,857' }, { name: '东南亚 10,962' }, { name: '中东 7,456' }, { name: '欧盟 6,321' }, { name: '其他 4,235' }
+          ],
+          links: [
+            { source: '鸡蛋 38,526', target: '中国香港 18,526', value: 18 },
+            { source: '鸡蛋 38,526', target: '日本 16,204', value: 12 },
+            { source: '鸭蛋 12,847', target: '东南亚 10,962', value: 9 },
+            { source: '鹅蛋 8,652', target: '美国 12,857', value: 8 },
+            { source: '鹌鹑蛋 4,268', target: '中东 7,456', value: 4 },
+            { source: '液蛋 6,321', target: '欧盟 6,321', value: 6 },
+            { source: '蛋粉 5,987', target: '其他 4,235', value: 4 },
+            { source: '蛋粉 5,987', target: '美国 12,857', value: 3 }
+          ]
+        }]
+      });
+
+      const timeline = makeChart('newProductTimelineChart');
+      timeline.setOption({
+        backgroundColor: 'transparent',
+        tooltip: tooltip(),
+        grid: { left: 30, right: 18, top: 10, bottom: 22 },
+        xAxis: categoryAxis(['2025-01', '2025-02', '2025-03', '2025-04', '2025-05'], { boundaryGap: true }),
+        yAxis: { show: false, type: 'value', min: 0, max: 10 },
+        series: [{
+          name: '新品上市',
+          type: 'line',
+          data: [2, 4, 5, 5, 7],
+          symbolSize: 10,
+          lineStyle: { color: '#7ee8e8', width: 3, shadowBlur: 10, shadowColor: '#36e0ff' },
+          itemStyle: { color: '#7ee8e8', borderColor: '#2f8cff', borderWidth: 2 },
+          areaStyle: { color: 'rgba(54,224,255,.08)' }
+        }]
+      });
+    }
+
+    const brands = [
+      ['圣迪乐', '28,562', '8.72%', '+6.23%'],
+      ['黄天鹅', '25,847', '7.89%', '+4.12%'],
+      ['德青源', '23,694', '7.23%', '+3.65%'],
+      ['正大', '21,785', '6.66%', '+2.89%'],
+      ['光明', '18,932', '5.79%', '+1.98%'],
+      ['温氏佳味', '17,561', '5.36%', '+1.56%'],
+      ['神丹', '16,348', '5.00%', '+2.11%'],
+      ['田园居', '15,206', '4.65%', '+0.92%'],
+      ['欧福', '15,862', '4.65%', '+1.34%'],
+      ['雪柜', '12,694', '3.88%', '+0.64%']
+    ];
+
+    function renderBrandRows() {
+      const tbody = document.getElementById('brandRows');
+      tbody.innerHTML = brands.map((row, index) => `
+        <tr data-brand="${row[0]}">
+          <td class="idx">${index + 1}</td>
+          <td>${row[0]}</td>
+          <td>${row[1]}</td>
+          <td>${row[2]}</td>
+          <td class="up">${row[3]}</td>
+        </tr>
+      `).join('');
+      tbody.querySelectorAll('tr').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          tbody.querySelectorAll('tr').forEach((item) => item.classList.remove('active'));
+          tr.classList.add('active');
+          showToast(`已联动品牌：${tr.dataset.brand}`);
+        });
+      });
+    }
+
+    const products = [
+      ['富硒可生食蛋', '鸡蛋', '2025-01-15', '286万元', '18'],
+      ['叶黄素鲜蛋', '鸡蛋', '2025-02-12', '1,265万元', '12'],
+      ['Omega-3蛋', '鸭蛋', '2025-03-18', '1,087万元', '9'],
+      ['DHA滴油蛋', '鸡蛋', '2025-04-10', '1,543万元', '7'],
+      ['有机鹅蛋', '鹅蛋', '2025-05-05', '678万元', '15']
+    ];
+
+    function renderProductCards() {
+      const box = document.getElementById('productCards');
+      box.innerHTML = products.map((item, index) => `
+        <article class="product-card ${index === 0 ? 'active' : ''}" data-product="${item[0]}">
+          <h4>${item[0]}</h4>
+          <span class="tag">上市</span>
+          <div>上市时间　${item[2]}</div>
+          <div>品类　${item[1]}</div>
+          <div>首月交易额　${item[3]}</div>
+          <div>当前排名　${item[4]}</div>
+        </article>
+      `).join('');
+      box.querySelectorAll('.product-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          box.querySelectorAll('.product-card').forEach((item) => item.classList.remove('active'));
+          card.classList.add('active');
+          showToast(`新品追踪：${card.dataset.product}`);
+        });
+      });
+    }
+
+    function bindInteractions() {
+      document.querySelectorAll('.orbit-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          document.querySelectorAll('.orbit-node').forEach((item) => item.classList.remove('active'));
+          node.classList.add('active');
+          showToast(`品类节点：${node.dataset.category}`);
+          const core = charts.find((chart) => chart.getDom().id === 'coreCategoryChart');
+          if (core) {
+            const idx = ['鸡蛋', '鸭蛋', '鹅蛋', '鹌鹑蛋', '蛋粉', '液蛋'].indexOf(node.dataset.category);
+            core.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex: idx % 3 });
+            setTimeout(() => core.dispatchAction({ type: 'downplay', seriesIndex: 0 }), 900);
+          }
+        });
+      });
+      document.querySelectorAll('.more').forEach((btn) => {
+        btn.addEventListener('click', () => showToast(`${btn.dataset.more}：打开下钻分析`));
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      fitScreen();
+      requestAnimationFrame(resizeCharts);
+    });
+    fitScreen();
+    setInterval(tickClock, 1000);
+    tickClock();
+    animateCounters();
+    renderBrandRows();
+    renderProductCards();
+    initCharts();
+    bindInteractions();
+    requestAnimationFrame(resizeCharts);
+  </script>
+</body>
+</html>

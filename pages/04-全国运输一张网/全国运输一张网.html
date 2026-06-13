@@ -1,0 +1,2057 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全国运输一张网</title>
+  <style>
+    /* chart-crosshair coordinate-chart pointermove --cross-x --cross-y */
+    :root {
+      --stage-w: 1672;
+      --stage-h: 941;
+      --scale: 1;
+      --bg: #000814;
+      --panel: rgba(3, 25, 55, .88);
+      --panel-2: rgba(4, 36, 76, .78);
+      --line: rgba(36, 158, 245, .78);
+      --line-soft: rgba(62, 211, 255, .36);
+      --cyan: #45eaff;
+      --cyan-2: #86f8ff;
+      --blue: #277dff;
+      --green: #66f09b;
+      --yellow: #ffd45a;
+      --orange: #ff9348;
+      --red: #ff634e;
+      --purple: #a676ff;
+      --text: #e8f8ff;
+      --muted: #9dc4e3;
+      --shadow: 0 0 20px rgba(0, 167, 255, .28), inset 0 0 24px rgba(48, 188, 255, .1);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      background: #000711;
+    }
+
+    body {
+      font-size: 14px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 9%, rgba(0, 145, 255, .25), transparent 36%),
+        radial-gradient(circle at 50% 98%, rgba(0, 99, 170, .18), transparent 34%),
+        #000711;
+    }
+
+    .screen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: calc(var(--stage-w) * 1px);
+      height: calc(var(--stage-h) * 1px);
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(var(--scale));
+      transform-origin: center;
+      background:
+        linear-gradient(180deg, rgba(0, 11, 30, .16), rgba(0, 6, 18, .45)),
+        url("../../assets/generated/transport05/backgrounds/transport05-bg-page-tech.png") center / cover no-repeat,
+        var(--bg);
+    }
+
+    .screen::before,
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .screen::before {
+      background:
+        linear-gradient(90deg, transparent 0 49.85%, rgba(69, 234, 255, .08) 50%, transparent 50.15%),
+        linear-gradient(180deg, rgba(69, 234, 255, .09), transparent 10%, transparent 86%, rgba(69, 234, 255, .08));
+      opacity: .58;
+    }
+
+    .screen::after {
+      background:
+        radial-gradient(circle at 52% 46%, transparent 55%, rgba(0, 5, 18, .58) 100%),
+        linear-gradient(180deg, transparent 0 88%, rgba(0, 8, 25, .55));
+    }
+
+    .header,
+    .metric-strip,
+    .panel,
+    .drawer,
+    .toast {
+      position: absolute;
+      z-index: 2;
+    }
+
+    .header {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 54px;
+      display: grid;
+      grid-template-columns: 450px 1fr 430px;
+      align-items: start;
+      padding: 9px 13px 0;
+    }
+
+    .brand {
+      color: #f2fbff;
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 36px;
+      text-shadow: 0 0 12px rgba(120, 230, 255, .72);
+      white-space: nowrap;
+    }
+
+    .title-frame {
+      height: 58px;
+      display: grid;
+      place-items: start center;
+      background: url("../../assets/generated/transport05/backgrounds/transport05-bg-title-frame.png") center top / 820px 62px no-repeat;
+    }
+
+    .title-frame h1 {
+      margin: 0;
+      color: #fff;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 47px;
+      letter-spacing: 0;
+      text-shadow: 0 0 9px rgba(255, 255, 255, .92), 0 0 23px rgba(83, 220, 255, .86);
+      white-space: nowrap;
+    }
+
+    .timebox {
+      display: grid;
+      justify-items: end;
+      gap: 2px;
+      padding-top: 0;
+      color: #dceaf6;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(86, 219, 255, .35);
+    }
+
+    .date-line {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .clock {
+      color: #fff;
+      font-family: "Bahnschrift", "DIN Alternate", "Arial", sans-serif;
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+    }
+
+    .sync-line {
+      color: #8aa6c3;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .sync-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 14px;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .sync-ok::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .metric-strip {
+      left: 5px;
+      top: 57px;
+      width: 1662px;
+      height: 72px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .metric-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: center;
+      min-width: 0;
+      height: 72px;
+      padding: 7px 12px 8px 16px;
+      color: inherit;
+      text-align: left;
+      border: 1px solid rgba(38, 154, 242, .72);
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, rgba(4, 36, 77, .82), rgba(1, 18, 43, .92)),
+        url("../../assets/generated/transport05/backgrounds/transport05-bg-metric-card.png") center / 100% 100% no-repeat;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 28%, rgba(255, 255, 255, .12) 48%, transparent 66%);
+      transform: translateX(-130%);
+      animation: shine 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .metric-card:hover,
+    .metric-card.is-active {
+      transform: translateY(-1px);
+      border-color: rgba(119, 242, 255, .95);
+      background:
+        linear-gradient(180deg, rgba(7, 53, 104, .86), rgba(2, 21, 51, .94)),
+        url("../../assets/generated/transport05/backgrounds/transport05-bg-metric-card.png") center / 100% 100% no-repeat;
+      box-shadow: 0 0 22px rgba(69, 234, 255, .35), inset 0 0 28px rgba(69, 234, 255, .14);
+    }
+
+    .metric-icon {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(69, 234, 255, .62));
+    }
+
+    .metric-title {
+      color: #c7e7fb;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 17px;
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+      color: #fff;
+      font-family: "DIN Alternate", "Bahnschrift", "Microsoft YaHei", sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 0 11px rgba(121, 230, 255, .45);
+      white-space: nowrap;
+    }
+
+    .metric-value small {
+      color: #d6edf9;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .metric-change {
+      margin-top: 3px;
+      color: #b4cbe2;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .up {
+      color: var(--red);
+    }
+
+    .down {
+      color: var(--green);
+    }
+
+    .panel {
+      border: 1px solid rgba(38, 154, 242, .68);
+      border-radius: 5px;
+      background:
+        linear-gradient(180deg, rgba(3, 25, 56, .88), rgba(1, 15, 36, .92)),
+        url("../../assets/generated/transport05/backgrounds/transport05-bg-panel-frame.png") center / 100% 100% no-repeat;
+      box-shadow: 0 0 18px rgba(0, 150, 255, .24), inset 0 0 22px rgba(50, 177, 255, .1);
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 27px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(69, 234, 255, .52), rgba(69, 234, 255, .08));
+      pointer-events: none;
+    }
+
+    .panel-title {
+      position: relative;
+      z-index: 2;
+      height: 29px;
+      padding: 5px 12px 0;
+      color: var(--cyan);
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 22px;
+      text-shadow: 0 0 10px rgba(69, 234, 255, .65);
+      white-space: nowrap;
+    }
+
+    .panel-body {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 36px;
+      bottom: 8px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .chart,
+    .coordinate-chart {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .transport-network {
+      left: 5px;
+      top: 135px;
+      width: 393px;
+      height: 428px;
+    }
+
+    .network-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      grid-template-rows: 185px 1fr;
+      gap: 7px;
+      height: 100%;
+    }
+
+    .sub-card {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      padding: 7px 8px;
+      border: 1px solid rgba(66, 156, 234, .42);
+      border-radius: 4px;
+      background: rgba(1, 17, 40, .52);
+      overflow: hidden;
+    }
+
+    .sub-card-title {
+      color: #c8e8ff;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 15px;
+      white-space: nowrap;
+    }
+
+    .vehicle-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .stat-k {
+      color: #88abc8;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .stat-v {
+      margin-top: 2px;
+      color: var(--cyan);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .china-small {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      top: 72px;
+    }
+
+    .mini-legend {
+      position: absolute;
+      left: 8px;
+      top: 70px;
+      display: grid;
+      gap: 3px;
+      color: #b6d5eb;
+      font-size: 10px;
+      z-index: 2;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 8px;
+      border-radius: 1px;
+    }
+
+    .chart-slot {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 26px;
+      bottom: 4px;
+    }
+
+    .rank-table {
+      width: 100%;
+      margin-top: 6px;
+      border-collapse: collapse;
+      color: #cce6f9;
+      font-size: 11px;
+      line-height: 1.45;
+      table-layout: fixed;
+    }
+
+    .rank-table th,
+    .rank-table td {
+      padding: 2px 3px;
+      text-align: right;
+      border-bottom: 1px solid rgba(63, 145, 219, .18);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-table th:first-child,
+    .rank-table td:first-child,
+    .rank-table th:nth-child(2),
+    .rank-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .rank-no {
+      color: var(--yellow);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-weight: 900;
+    }
+
+    .rank-up {
+      color: var(--green);
+    }
+
+    .price-index {
+      left: 5px;
+      top: 570px;
+      width: 393px;
+      height: 224px;
+    }
+
+    .price-matrix {
+      display: grid;
+      grid-template-columns: 44px repeat(7, 1fr);
+      gap: 1px;
+      height: 158px;
+      margin-top: 7px;
+      color: #daf3ff;
+      font-size: 12px;
+    }
+
+    .cell {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      background: rgba(23, 85, 117, .64);
+      border: 1px solid rgba(64, 162, 232, .16);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell.head {
+      color: #b6dbf4;
+      background: rgba(5, 28, 62, .88);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .cell.low {
+      background: rgba(47, 155, 128, .65);
+    }
+
+    .cell.mid {
+      background: rgba(75, 148, 94, .66);
+    }
+
+    .cell.high {
+      background: rgba(179, 101, 48, .7);
+    }
+
+    .matrix-scale {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      color: #9ec3df;
+      font-size: 11px;
+    }
+
+    .scale-bar {
+      height: 8px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #256db3, #45c783, #ffd454, #da3928);
+      box-shadow: 0 0 10px rgba(69, 234, 255, .2);
+    }
+
+    .main-map-panel {
+      left: 402px;
+      top: 135px;
+      width: 831px;
+      height: 535px;
+      background:
+        linear-gradient(180deg, rgba(1, 18, 42, .45), rgba(0, 11, 31, .72)),
+        url("../../assets/generated/transport05/backgrounds/transport05-bg-map-panel-tech.png") center / 100% 100% no-repeat;
+    }
+
+    .map-legend {
+      position: absolute;
+      left: 18px;
+      top: 43px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 10px 20px;
+      color: #d0e7f8;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .map-legend .legend-row:nth-child(n+4) {
+      color: #acd4ea;
+    }
+
+    .line-sample {
+      width: 22px;
+      height: 4px;
+      border-radius: 3px;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .node-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 9px var(--cyan);
+    }
+
+    .arrow-sample {
+      width: 28px;
+      height: 1px;
+      background: var(--cyan-2);
+      position: relative;
+      box-shadow: 0 0 8px var(--cyan-2);
+    }
+
+    .arrow-sample::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      border-left: 9px solid var(--cyan-2);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+
+    .map-subtitle {
+      position: absolute;
+      left: 18px;
+      top: 88px;
+      z-index: 5;
+      color: #a9c7e0;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    #mainMap {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 30px;
+      bottom: 6px;
+      z-index: 2;
+    }
+
+    .map-stat-card {
+      position: absolute;
+      z-index: 5;
+      width: 128px;
+      height: 108px;
+      padding: 8px 10px;
+      color: #e8f8ff;
+      border: 1px solid rgba(80, 191, 255, .38);
+      border-radius: 5px;
+      background: rgba(2, 18, 41, .72);
+      box-shadow: 0 0 15px rgba(0, 145, 255, .23);
+      pointer-events: none;
+    }
+
+    .map-stat-card h3 {
+      margin: 0 0 5px;
+      color: #bfeaff;
+      font-size: 12px;
+      line-height: 15px;
+      white-space: nowrap;
+    }
+
+    .map-stat-card ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: #d1e7f9;
+      font-size: 10.5px;
+      line-height: 1.55;
+    }
+
+    .map-stat-card li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .map-stat-card b {
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    .area-top {
+      left: 14px;
+      bottom: 122px;
+    }
+
+    .node-top {
+      left: 14px;
+      bottom: 8px;
+    }
+
+    .southsea {
+      position: absolute;
+      right: 11px;
+      bottom: 54px;
+      z-index: 5;
+      width: 92px;
+      height: 151px;
+      border: 1px solid rgba(126, 197, 241, .7);
+      border-radius: 3px;
+      background: rgba(1, 13, 34, .66);
+      box-shadow: inset 0 0 14px rgba(82, 194, 255, .12);
+      pointer-events: none;
+    }
+
+    .southsea svg {
+      width: 100%;
+      height: 122px;
+      display: block;
+    }
+
+    .southsea span {
+      position: absolute;
+      right: 8px;
+      bottom: 7px;
+      color: #b7dcf1;
+      font-size: 12px;
+    }
+
+    .efficiency-panel {
+      left: 1240px;
+      top: 135px;
+      width: 427px;
+      height: 318px;
+    }
+
+    .eff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      height: 100%;
+    }
+
+    .eff-card {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      padding: 8px 9px 5px;
+      border: 1px solid rgba(72, 159, 230, .42);
+      border-radius: 4px;
+      background: rgba(1, 17, 41, .55);
+      overflow: hidden;
+    }
+
+    .eff-title {
+      color: #c8e7fb;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .eff-kpi {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 5px;
+      white-space: nowrap;
+    }
+
+    .eff-value {
+      color: var(--cyan);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .eff-note {
+      color: #b8cadc;
+      font-size: 11px;
+    }
+
+    .eff-chart {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 63px;
+      bottom: 5px;
+    }
+
+    .abnormal-panel {
+      left: 1240px;
+      top: 461px;
+      width: 427px;
+      height: 207px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      height: 24px;
+      margin: 1px 0 5px;
+    }
+
+    .tab {
+      min-width: 0;
+      height: 24px;
+      padding: 0 2px;
+      color: #b9d6ee;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1px solid rgba(69, 151, 224, .36);
+      border-radius: 3px;
+      background: rgba(4, 32, 67, .72);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab.is-active,
+    .tab:hover {
+      color: #fff;
+      border-color: rgba(69, 234, 255, .75);
+      box-shadow: 0 0 12px rgba(69, 234, 255, .24);
+    }
+
+    .event-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #cde5f7;
+      font-size: 11px;
+      table-layout: fixed;
+    }
+
+    .event-table th,
+    .event-table td {
+      height: 24px;
+      padding: 2px 4px;
+      border-bottom: 1px solid rgba(72, 151, 220, .2);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-table th {
+      color: #9fbfda;
+      font-weight: 800;
+      background: rgba(6, 39, 78, .55);
+    }
+
+    .event-table tr {
+      cursor: pointer;
+      transition: background .16s ease;
+    }
+
+    .event-table tbody tr:hover {
+      background: rgba(69, 234, 255, .08);
+    }
+
+    .badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 56px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 19px;
+    }
+
+    .badge.orange {
+      color: #ffe0a4;
+      border: 1px solid rgba(255, 174, 62, .68);
+      background: rgba(153, 77, 0, .48);
+    }
+
+    .badge.green {
+      color: #8effb6;
+      border: 1px solid rgba(96, 240, 155, .68);
+      background: rgba(25, 96, 63, .45);
+    }
+
+    .badge.red {
+      color: #ffc4ba;
+      border: 1px solid rgba(255, 99, 78, .68);
+      background: rgba(144, 45, 38, .45);
+    }
+
+    .event-icon {
+      width: 14px;
+      height: 14px;
+      vertical-align: -2px;
+      margin-right: 5px;
+      filter: drop-shadow(0 0 5px rgba(255, 176, 58, .55));
+    }
+
+    .forecast-panel {
+      left: 402px;
+      top: 678px;
+      width: 235px;
+      height: 235px;
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      height: 100%;
+    }
+
+    .forecast-card {
+      position: relative;
+      min-width: 0;
+      padding: 7px 8px;
+      border: 1px solid rgba(72, 159, 230, .42);
+      border-radius: 4px;
+      background: rgba(1, 20, 47, .62);
+      overflow: hidden;
+    }
+
+    .forecast-kpi {
+      margin-top: 7px;
+      color: var(--cyan);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .forecast-delta {
+      margin-top: 4px;
+      color: var(--green);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .forecast-chart {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 76px;
+      bottom: 4px;
+    }
+
+    .weather-panel {
+      left: 642px;
+      top: 678px;
+      width: 322px;
+      height: 235px;
+    }
+
+    .weather-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      color: #cfe7f9;
+      font-size: 11px;
+    }
+
+    .weather-table th,
+    .weather-table td {
+      height: 34px;
+      padding: 3px 5px;
+      border: 1px solid rgba(61, 138, 204, .22);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .weather-level {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 22px;
+      border-radius: 4px;
+      font-weight: 900;
+    }
+
+    .weather-level.high {
+      color: var(--red);
+      border: 1px solid rgba(255, 99, 78, .72);
+      background: rgba(120, 45, 33, .45);
+    }
+
+    .weather-level.mid {
+      color: var(--yellow);
+      border: 1px solid rgba(255, 212, 90, .7);
+      background: rgba(130, 91, 15, .42);
+    }
+
+    .weather-level.low {
+      color: var(--green);
+      border: 1px solid rgba(102, 240, 155, .7);
+      background: rgba(21, 91, 62, .42);
+    }
+
+    .route-top-panel {
+      left: 969px;
+      top: 678px;
+      width: 298px;
+      height: 235px;
+    }
+
+    .dispatch-panel {
+      left: 1275px;
+      top: 678px;
+      width: 392px;
+      height: 235px;
+    }
+
+    .dispatch-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      height: 45px;
+      margin-bottom: 7px;
+    }
+
+    .dispatch-kpi {
+      display: grid;
+      place-items: center;
+      border-right: 1px solid rgba(69, 162, 239, .28);
+    }
+
+    .dispatch-kpi:last-child {
+      border-right: 0;
+    }
+
+    .dispatch-kpi span {
+      color: #9dbdd7;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .dispatch-kpi b {
+      color: var(--cyan);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 21px;
+      line-height: 1.05;
+    }
+
+    .drawer {
+      right: 18px;
+      top: 50%;
+      z-index: 25;
+      width: 386px;
+      height: 610px;
+      padding: 16px;
+      border: 1px solid rgba(69, 234, 255, .62);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(5, 45, 88, .96), rgba(1, 16, 39, .98)),
+        url("../../assets/generated/transport05/backgrounds/transport05-bg-table-panel.png") center / 100% 100% no-repeat;
+      box-shadow: 0 0 36px rgba(0, 169, 255, .36), inset 0 0 26px rgba(69, 234, 255, .14);
+      transform: translate(430px, -50%);
+      transition: transform .24s ease;
+    }
+
+    .drawer.is-open {
+      transform: translate(0, -50%);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(69, 234, 255, .24);
+    }
+
+    .drawer-kicker {
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .drawer-title {
+      margin: 3px 0 0;
+      color: #fff;
+      font-size: 20px;
+      line-height: 1.2;
+      text-shadow: 0 0 12px rgba(69, 234, 255, .45);
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      color: #c9ecff;
+      border: 1px solid rgba(69, 234, 255, .38);
+      border-radius: 5px;
+      background: rgba(3, 22, 50, .75);
+      cursor: pointer;
+    }
+
+    .drawer-close:hover {
+      color: #fff;
+      border-color: rgba(69, 234, 255, .86);
+    }
+
+    .drawer-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .drawer-metric {
+      min-width: 0;
+      padding: 9px 8px;
+      border: 1px solid rgba(74, 160, 235, .35);
+      border-radius: 5px;
+      background: rgba(1, 18, 43, .62);
+    }
+
+    .drawer-metric span {
+      display: block;
+      color: #9cbdd9;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drawer-metric b {
+      display: block;
+      margin-top: 5px;
+      color: var(--cyan);
+      font-family: "DIN Alternate", "Bahnschrift", sans-serif;
+      font-size: 20px;
+      white-space: nowrap;
+    }
+
+    .drawer-chart {
+      height: 220px;
+      border: 1px solid rgba(74, 160, 235, .28);
+      border-radius: 5px;
+      background: rgba(0, 12, 30, .42);
+    }
+
+    .drawer-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+      color: #cfe5f5;
+      font-size: 12px;
+    }
+
+    .drawer-list div {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 8px;
+      border: 1px solid rgba(74, 160, 235, .22);
+      border-radius: 4px;
+      background: rgba(2, 20, 45, .5);
+      white-space: nowrap;
+    }
+
+    .toast {
+      left: 50%;
+      bottom: 20px;
+      z-index: 30;
+      min-width: 240px;
+      max-width: 430px;
+      padding: 10px 14px;
+      color: #e8fbff;
+      border: 1px solid rgba(69, 234, 255, .48);
+      border-radius: 5px;
+      background: rgba(0, 18, 45, .86);
+      box-shadow: 0 0 24px rgba(0, 169, 255, .3);
+      text-align: center;
+      transform: translate(-50%, 70px);
+      opacity: 0;
+      transition: transform .22s ease, opacity .22s ease;
+      pointer-events: none;
+    }
+
+    .toast.is-show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    @keyframes shine {
+      0%, 70% {
+        transform: translateX(-130%);
+      }
+      100% {
+        transform: translateX(130%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="screen" aria-label="全国运输一张网交互大屏">
+      <header class="header">
+        <div class="brand">北峰蛋业蛋品行业指数展示平台</div>
+        <div class="title-frame"><h1>全 国 运 输 一 张 网</h1></div>
+        <div class="timebox">
+          <div class="date-line"><span>2025年5月23日&nbsp;&nbsp;星期五</span><span class="clock">10:30:45</span></div>
+          <div class="sync-line">数据更新时间：2025-05-23 10:30:00 <span class="sync-ok">数据正常</span></div>
+        </div>
+      </header>
+
+      <section class="metric-strip" aria-label="运输关键指标">
+        <button class="metric-card is-active" type="button" data-detail="vehicle">
+          <img class="metric-icon" src="../../assets/generated/transport05/icons/transport05-metric-vehicle.png" alt="" />
+          <span>
+            <span class="metric-title">在途车辆</span>
+            <span class="metric-value">5,342<small>辆</small></span>
+            <span class="metric-change">较昨日 <b class="up">+6.12% ↑</b></span>
+          </span>
+        </button>
+        <button class="metric-card" type="button" data-detail="volume">
+          <img class="metric-icon" src="../../assets/generated/transport05/icons/transport05-metric-volume.png" alt="" />
+          <span>
+            <span class="metric-title">今日发运量</span>
+            <span class="metric-value">18,760<small>吨</small></span>
+            <span class="metric-change">较昨日 <b class="up">+8.45% ↑</b></span>
+          </span>
+        </button>
+        <button class="metric-card" type="button" data-detail="punctual">
+          <img class="metric-icon" src="../../assets/generated/transport05/icons/transport05-metric-punctual.png" alt="" />
+          <span>
+            <span class="metric-title">准时达率</span>
+            <span class="metric-value">94.6<small>%</small></span>
+            <span class="metric-change">较昨日 <b class="up">+2.31 pct ↑</b></span>
+          </span>
+        </button>
+        <button class="metric-card" type="button" data-detail="cold">
+          <img class="metric-icon" src="../../assets/generated/transport05/icons/transport05-metric-coldchain.png" alt="" />
+          <span>
+            <span class="metric-title">冷链覆盖率</span>
+            <span class="metric-value">96.3<small>%</small></span>
+            <span class="metric-change">较昨日 <b class="up">+1.25 pct ↑</b></span>
+          </span>
+        </button>
+        <button class="metric-card" type="button" data-detail="loss">
+          <img class="metric-icon" src="../../assets/generated/transport05/icons/transport05-metric-loss.png" alt="" />
+          <span>
+            <span class="metric-title">运输损耗率</span>
+            <span class="metric-value">0.28<small>%</small></span>
+            <span class="metric-change">较昨日 <b class="down">-0.07 pct ↓</b></span>
+          </span>
+        </button>
+        <button class="metric-card" type="button" data-detail="empty">
+          <img class="metric-icon" src="../../assets/generated/transport05/icons/transport05-metric-emptyload.png" alt="" />
+          <span>
+            <span class="metric-title">空载率</span>
+            <span class="metric-value">19.4<small>%</small></span>
+            <span class="metric-change">较昨日 <b class="down">-1.36 pct ↓</b></span>
+          </span>
+        </button>
+      </section>
+
+      <section class="panel transport-network">
+        <h2 class="panel-title">运输网络</h2>
+        <div class="panel-body network-grid">
+          <div class="sub-card">
+            <div class="sub-card-title">注册车辆</div>
+            <div class="vehicle-stats">
+              <div><div class="stat-k">注册车辆</div><div class="stat-v">46,812<small> 辆</small></div></div>
+              <div><div class="stat-k">冷链车辆占比</div><div class="stat-v">78.6<small>%</small></div></div>
+            </div>
+            <div class="mini-legend">
+              <div class="legend-row"><span class="legend-swatch" style="background:#e24835"></span>100%</div>
+              <div class="legend-row"><span class="legend-swatch" style="background:#ffcf58"></span>80%-100%</div>
+              <div class="legend-row"><span class="legend-swatch" style="background:#65d481"></span>60%-80%</div>
+              <div class="legend-row"><span class="legend-swatch" style="background:#3189d7"></span>30%-60%</div>
+              <div class="legend-row"><span class="legend-swatch" style="background:#205989"></span>&lt;30%</div>
+            </div>
+            <div class="china-small coordinate-chart" id="smallChinaChart"></div>
+          </div>
+          <div class="sub-card">
+            <div class="sub-card-title">线路发送量趋势（万吨）</div>
+            <div class="chart-slot coordinate-chart" id="networkTrendChart"></div>
+          </div>
+          <div class="sub-card">
+            <div class="sub-card-title">重点线路TOP10（按发送量）</div>
+            <table class="rank-table">
+              <thead><tr><th style="width:28px">排名</th><th>线路</th><th>发送量</th><th>较昨日</th></tr></thead>
+              <tbody id="leftRankRows"></tbody>
+            </table>
+          </div>
+          <div class="sub-card">
+            <div class="sub-card-title">线路发送量趋势（万吨）</div>
+            <div class="chart-slot coordinate-chart" id="lineSendChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel price-index">
+        <h2 class="panel-title">线路运价指数</h2>
+        <div class="panel-body">
+          <div class="price-matrix" id="priceMatrix"></div>
+          <div class="matrix-scale"><span>0.70</span><div class="scale-bar"></div><span>1.30</span></div>
+        </div>
+      </section>
+
+      <section class="panel main-map-panel">
+        <h2 class="panel-title">全国物流网络实时态势</h2>
+        <div class="map-legend">
+          <div class="legend-row"><span class="line-sample" style="background:#73ea8d"></span>正常（0-4℃）</div>
+          <div class="legend-row"><span class="line-sample" style="background:#ffd452"></span>预警（4-8℃）</div>
+          <div class="legend-row"><span class="line-sample" style="background:#ff6a48"></span>告警（&gt;8℃）</div>
+          <div class="legend-row"><span class="node-dot"></span>车辆位置</div>
+          <div class="legend-row"><span class="arrow-sample"></span>蜂窝流向</div>
+        </div>
+        <div class="map-subtitle">线路组织：发送量</div>
+        <div class="coordinate-chart" id="mainMap"></div>
+        <div class="map-stat-card area-top">
+          <h3>产区发送量TOP5</h3>
+          <ol>
+            <li><b>1</b><span>山东产区</span><span>3,245</span></li>
+            <li><b>2</b><span>河南产区</span><span>2,987</span></li>
+            <li><b>3</b><span>湖北产区</span><span>2,186</span></li>
+            <li><b>4</b><span>四川产区</span><span>1,965</span></li>
+            <li><b>5</b><span>河北产区</span><span>1,742</span></li>
+          </ol>
+        </div>
+        <div class="map-stat-card node-top">
+          <h3>调区到港量TOP5</h3>
+          <ol>
+            <li><b>1</b><span>长三角节点</span><span>4,325</span></li>
+            <li><b>2</b><span>大湾区节点</span><span>3,987</span></li>
+            <li><b>3</b><span>京津冀节点</span><span>3,256</span></li>
+            <li><b>4</b><span>东北节点</span><span>2,168</span></li>
+            <li><b>5</b><span>西南节点</span><span>1,924</span></li>
+          </ol>
+        </div>
+        <div class="southsea">
+          <svg viewBox="0 0 92 122" aria-hidden="true">
+            <path d="M28 8c14 12 10 28 25 35 12 6 20 20 14 37-7 19-22 17-33 28" fill="none" stroke="rgba(135,207,244,.65)" stroke-width="1.2"/>
+            <path d="M57 18c8 9 9 18 20 24" fill="none" stroke="rgba(135,207,244,.5)" stroke-width="1"/>
+            <g fill="rgba(87,222,255,.9)">
+              <circle cx="48" cy="23" r="2"/><circle cx="55" cy="43" r="1.6"/><circle cx="38" cy="62" r="1.8"/><circle cx="64" cy="82" r="1.5"/><circle cx="29" cy="99" r="1.6"/>
+            </g>
+            <g stroke="rgba(120,190,235,.45)" stroke-width=".8">
+              <path d="M18 24l7 3M20 58l7 4M70 62l8 2M54 103l6 4"/>
+            </g>
+          </svg>
+          <span>南海诸岛</span>
+        </div>
+      </section>
+
+      <section class="panel efficiency-panel">
+        <h2 class="panel-title">效率指标</h2>
+        <div class="panel-body eff-grid">
+          <div class="eff-card">
+            <div class="eff-title">平均运输时长（小时）</div>
+            <div class="eff-kpi"><span class="eff-value">23.6</span><span class="eff-note">较昨日 <b class="down">-1.2 ↓</b></span></div>
+            <div class="eff-chart coordinate-chart" id="durationChart"></div>
+          </div>
+          <div class="eff-card">
+            <div class="eff-title">运输损耗率趋势（%）</div>
+            <div class="eff-kpi"><span class="eff-value">0.28</span><span class="eff-note">较昨日 <b class="down">-0.07 ↓</b></span></div>
+            <div class="eff-chart coordinate-chart" id="lossChart"></div>
+          </div>
+          <div class="eff-card">
+            <div class="eff-title">冷链断链事件（起）</div>
+            <div class="eff-kpi"><span class="eff-value">18</span><span class="eff-note">较昨日 <b class="up">+3 ↑</b></span></div>
+            <div class="eff-chart coordinate-chart" id="coldBreakChart"></div>
+          </div>
+          <div class="eff-card">
+            <div class="eff-title">运输成本占销售额比（%）</div>
+            <div class="eff-kpi"><span class="eff-value">4.62</span><span class="eff-note">较昨日 <b class="down">-0.18 ↓</b></span></div>
+            <div class="eff-chart coordinate-chart" id="costChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel abnormal-panel">
+        <h2 class="panel-title">异常处理</h2>
+        <div class="panel-body">
+          <div class="tabs" id="eventTabs">
+            <button class="tab is-active" type="button" data-type="all">全部(56)</button>
+            <button class="tab" type="button" data-type="temperature">温度告警(18)</button>
+            <button class="tab" type="button" data-type="delay">车辆延误(16)</button>
+            <button class="tab" type="button" data-type="break">线路中断(12)</button>
+            <button class="tab" type="button" data-type="sign">签收袋损(10)</button>
+          </div>
+          <table class="event-table">
+            <thead><tr><th style="width:88px">类型</th><th>异常信息</th><th style="width:78px">发生时间</th><th style="width:62px">影响量（吨）</th><th style="width:62px">状态</th></tr></thead>
+            <tbody id="eventRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel forecast-panel">
+        <h2 class="panel-title">运力预测（24/48小时）</h2>
+        <div class="panel-body forecast-grid">
+          <div class="forecast-card">
+            <div class="sub-card-title">24小时预测</div>
+            <div class="stat-k">可用运力（吨）</div>
+            <div class="forecast-kpi">19,845</div>
+            <div class="forecast-delta">较今日 +6.8%</div>
+            <div class="forecast-chart coordinate-chart" id="forecast24Chart"></div>
+          </div>
+          <div class="forecast-card">
+            <div class="sub-card-title">48小时预测</div>
+            <div class="stat-k">可用运力（吨）</div>
+            <div class="forecast-kpi">18,632</div>
+            <div class="forecast-delta">较今日 +3.1%</div>
+            <div class="forecast-chart coordinate-chart" id="forecast48Chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel weather-panel">
+        <h2 class="panel-title">天气影响（未来48小时）</h2>
+        <div class="panel-body">
+          <table class="weather-table">
+            <thead><tr><th style="width:66px">影响等级</th><th>受影响线路</th><th>影响范围</th><th>影响时段</th><th>建议措施</th></tr></thead>
+            <tbody>
+              <tr><td><span class="weather-level high">高</span></td><td>东北→华北</td><td>辽宁、吉林、黑龙江</td><td>05-23 08:00 - 05-24 20:00</td><td>注意静滑、预留时效</td></tr>
+              <tr><td><span class="weather-level mid">中</span></td><td>西南→华中</td><td>重庆、贵州、湖南</td><td>05-23 10:00 - 05-24 18:00</td><td>关注路况、灵活调度</td></tr>
+              <tr><td><span class="weather-level low">低</span></td><td>华南沿海</td><td>广东、广西、海南</td><td>05-23 14:00 - 05-24 22:00</td><td>局部阵雨、正常运行</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel route-top-panel">
+        <h2 class="panel-title">活跃线路TOP10（按发送量）</h2>
+        <div class="panel-body">
+          <table class="rank-table">
+            <thead><tr><th style="width:28px">排名</th><th>线路</th><th>发送量</th><th>较昨日</th><th>准时达率</th></tr></thead>
+            <tbody id="routeRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel dispatch-panel">
+        <h2 class="panel-title">中心间调度概览（今日）</h2>
+        <div class="panel-body">
+          <div class="dispatch-kpis">
+            <div class="dispatch-kpi"><span>调度车次</span><b>1,245</b></div>
+            <div class="dispatch-kpi"><span>调度量（吨）</span><b>18,760</b></div>
+            <div class="dispatch-kpi"><span>调度准时率</span><b>94.2%</b></div>
+          </div>
+          <table class="event-table">
+            <thead><tr><th>发出中心</th><th>发往中心</th><th style="width:70px">调度量</th><th style="width:54px">车次数</th><th style="width:62px">准时率</th></tr></thead>
+            <tbody id="dispatchRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="drawer" id="drawer" aria-label="运输数据详情">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-kicker" id="drawerKicker">实时详情</div>
+            <h2 class="drawer-title" id="drawerTitle">在途车辆</h2>
+          </div>
+          <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="drawer-metrics" id="drawerMetrics"></div>
+        <div class="drawer-chart coordinate-chart" id="drawerChart"></div>
+        <div class="drawer-list" id="drawerList"></div>
+      </aside>
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="../../assets/vendor/echarts.min.js"></script>
+  <script src="../../assets/data/china-provinces.js"></script>
+  <script>
+    const ICON_ROOT = "../../assets/generated/transport05/icons/";
+    const chartColor = {
+      cyan: "#45eaff",
+      green: "#66f09b",
+      yellow: "#ffd45a",
+      orange: "#ff9348",
+      red: "#ff634e",
+      blue: "#3d8dff",
+      purple: "#a676ff"
+    };
+
+    const leftRoutes = [
+      ["山东→上海", 1482, "+12.6%"],
+      ["河南→广东", 1176, "+8.3%"],
+      ["河北→北京", 965, "+10.1%"],
+      ["江苏→浙江", 842, "+6.5%"],
+      ["湖北→广东", 781, "+9.7%"],
+      ["辽宁→山东", 684, "+7.1%"],
+      ["四川→重庆", 603, "+5.3%"],
+      ["湖南→上海", 558, "+6.8%"],
+      ["安徽→江苏", 512, "+4.9%"],
+      ["黑龙江→江苏", 487, "+7.4%"]
+    ];
+
+    const routeTop = [
+      ["山东→上海", 1482, "+12.6%", "96.3%"],
+      ["河南→广东", 1176, "+8.3%", "94.1%"],
+      ["河北→北京", 965, "+10.1%", "97.5%"],
+      ["江苏→浙江", 842, "+6.5%", "93.8%"],
+      ["湖北→广东", 781, "+9.7%", "94.6%"],
+      ["辽宁→山东", 684, "+7.1%", "92.7%"],
+      ["四川→重庆", 603, "+5.3%", "95.1%"],
+      ["湖南→上海", 558, "+6.8%", "94.9%"],
+      ["安徽→江苏", 512, "+4.9%", "93.2%"],
+      ["黑龙江→辽宁", 487, "+7.4%", "91.8%"]
+    ];
+
+    const dispatchRows = [
+      ["山东产区", "长三角节点", "3,452", 228, "95.6%"],
+      ["河南产区", "大湾区节点", "2,987", 186, "93.4%"],
+      ["河北产区", "京津冀节点", "2,156", 162, "96.8%"],
+      ["湖北产区", "长三角节点", "2,098", 158, "94.1%"],
+      ["四川产区", "西南节点", "1,845", 132, "95.2%"],
+      ["辽宁产区", "东北节点", "1,632", 112, "92.7%"]
+    ];
+
+    const eventData = [
+      { type: "temperature", label: "温度告警", icon: "transport05-warning-temperature.png", info: "鲁A-F12345 温度超限", time: "05-23 09:58", amount: "18.6", status: "处理中", badge: "orange" },
+      { type: "delay", label: "车辆延误", icon: "transport05-warning-delay.png", info: "豫B-G67890 延误超2小时", time: "05-23 09:47", amount: "23.4", status: "处理中", badge: "orange" },
+      { type: "break", label: "线路中断", icon: "transport05-warning-break.png", info: "鄂C-H34567 前方道路封闭", time: "05-23 09:35", amount: "31.2", status: "已处理", badge: "green" },
+      { type: "sign", label: "签收袋损", icon: "transport05-warning-signal.png", info: "粤D-J45678 签收袋损", time: "05-23 09:28", amount: "2.8", status: "处理中", badge: "orange" },
+      { type: "temperature", label: "温度告警", icon: "transport05-warning-temperature.png", info: "苏E-K78901 温度回暖", time: "05-23 09:15", amount: "16.3", status: "已处理", badge: "green" }
+    ];
+
+    const details = {
+      vehicle: {
+        kicker: "运力监控",
+        title: "在途车辆",
+        metrics: [["车辆总数", "5,342"], ["冷链车", "3,921"], ["满载率", "80.6%"]],
+        labels: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
+        series: [{ name: "车辆数", color: chartColor.cyan, data: [4380, 4560, 4980, 5342, 5210, 5066] }],
+        list: [["活跃省份", "26个"], ["高峰线路", "山东→上海"], ["平均车速", "68km/h"]]
+      },
+      volume: {
+        kicker: "发运组织",
+        title: "今日发运量",
+        metrics: [["发运量", "18,760吨"], ["环比", "+8.45%"], ["主发产区", "山东"]],
+        labels: ["1时", "5时", "9时", "13时", "17时", "21时"],
+        series: [{ name: "发运量", color: chartColor.green, data: [1820, 3190, 5830, 9860, 14520, 18760] }],
+        list: [["发运批次", "1,286批"], ["平均单车", "14.6吨"], ["滞留订单", "38单"]]
+      },
+      punctual: {
+        kicker: "时效管理",
+        title: "准时达率",
+        metrics: [["准时达率", "94.6%"], ["异常车次", "56"], ["恢复时效", "1.8h"]],
+        labels: ["4-23", "4-30", "5-7", "5-14", "5-21"],
+        series: [{ name: "准时达率", color: chartColor.cyan, data: [92.1, 93.4, 92.7, 94.2, 94.6] }],
+        list: [["低时效区域", "东北、华中"], ["调度策略", "动态转运"], ["预计改善", "+1.4pct"]]
+      },
+      cold: {
+        kicker: "冷链监控",
+        title: "冷链覆盖率",
+        metrics: [["覆盖率", "96.3%"], ["断链事件", "18"], ["预警解除", "12"]],
+        labels: ["4-23", "4-30", "5-7", "5-14", "5-21"],
+        series: [{ name: "覆盖率", color: chartColor.green, data: [94.7, 95.1, 95.4, 96.0, 96.3] }],
+        list: [["高风险线路", "东北→华北"], ["车载温控在线", "98.1%"], ["平均箱温", "3.2℃"]]
+      },
+      loss: {
+        kicker: "损耗控制",
+        title: "运输损耗率",
+        metrics: [["损耗率", "0.28%"], ["较昨日", "-0.07pct"], ["高损批次", "7"]],
+        labels: ["4-23", "4-30", "5-7", "5-14", "5-21"],
+        series: [{ name: "损耗率", color: chartColor.green, data: [0.38, 0.34, 0.31, 0.30, 0.28] }],
+        list: [["主要原因", "装卸震动"], ["重点仓", "大湾区节点"], ["处置完成", "82%"]]
+      },
+      empty: {
+        kicker: "车辆效率",
+        title: "空载率",
+        metrics: [["空载率", "19.4%"], ["较昨日", "-1.36pct"], ["回程匹配", "76.8%"]],
+        labels: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
+        series: [{ name: "空载率", color: chartColor.yellow, data: [22.6, 21.8, 20.7, 19.4, 19.1, 18.8] }],
+        list: [["空载集中", "西北、华南"], ["回程货源", "4,528吨"], ["联运匹配", "312车次"]]
+      }
+    };
+
+    const priceRows = [
+      ["华北", "--", 1.05, 0.92, 0.96, 1.12, 1.18, 1.07],
+      ["东北", 1.05, "--", 0.94, 0.98, 1.09, 1.15, 1.04],
+      ["华东", 0.89, 0.92, "--", 0.95, 1.03, 1.21, 0.98],
+      ["华中", 0.93, 0.96, 0.92, "--", 1.00, 1.16, 0.95],
+      ["华南", 1.08, 1.11, 1.02, 0.98, "--", 1.20, 1.01],
+      ["西南", 1.16, 1.14, 1.19, 1.12, 1.17, "--", 1.13],
+      ["西北", 1.04, 1.02, 0.95, 0.92, 0.99, 1.11, "--"]
+    ];
+
+    const charts = [];
+    let mainMapChart;
+    let drawerChart;
+
+    function fitScreen() {
+      const scale = Math.min(window.innerWidth / 1672, window.innerHeight / 941);
+      document.documentElement.style.setProperty("--scale", scale);
+      charts.forEach(chart => chart.resize());
+    }
+
+    function commonTooltip(trigger = "axis") {
+      return {
+        trigger,
+        confine: true,
+        backgroundColor: "rgba(2, 20, 48, .94)",
+        borderColor: "rgba(69, 234, 255, .48)",
+        textStyle: { color: "#e8f8ff", fontSize: 12 },
+        axisPointer: {
+          type: "cross",
+          lineStyle: { color: "rgba(129, 245, 255, .86)", width: 1 },
+          crossStyle: { color: "rgba(129, 245, 255, .86)", width: 1 },
+          label: { backgroundColor: "rgba(8, 54, 104, .92)" }
+        }
+      };
+    }
+
+    function axisStyle(fontSize = 10) {
+      return {
+        axisLine: { lineStyle: { color: "rgba(128, 194, 235, .3)" } },
+        axisTick: { show: false },
+        axisLabel: { color: "#9fc4dd", fontSize },
+        splitLine: { lineStyle: { color: "rgba(86, 154, 218, .15)", type: "dashed" } }
+      };
+    }
+
+    function lineOption(labels, series, options = {}) {
+      const xStyle = axisStyle(options.fontSize ?? 10);
+      const yStyle = axisStyle(options.fontSize ?? 10);
+      if (options.hideY) {
+        yStyle.axisLabel = { show: false };
+      }
+      if (options.hideX) {
+        xStyle.axisLabel = { show: false };
+      }
+      return {
+        backgroundColor: "transparent",
+        color: series.map(item => item.color),
+        tooltip: commonTooltip("axis"),
+        legend: options.legend ? {
+          right: 6,
+          top: 0,
+          itemWidth: 16,
+          itemHeight: 5,
+          textStyle: { color: "#b6d6ea", fontSize: 10 },
+          data: series.map(item => item.name)
+        } : undefined,
+        grid: { left: options.left ?? 32, right: options.right ?? 10, top: options.top ?? 24, bottom: options.bottom ?? 20 },
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          data: labels,
+          ...xStyle
+        },
+        yAxis: {
+          type: "value",
+          min: options.min,
+          max: options.max,
+          ...yStyle
+        },
+        series: series.map(item => ({
+          name: item.name,
+          type: "line",
+          smooth: true,
+          symbol: "circle",
+          symbolSize: options.symbolSize ?? 4,
+          data: item.data,
+          lineStyle: { width: options.width ?? 2 },
+          itemStyle: { color: item.color },
+          areaStyle: options.area ? { opacity: .13 } : undefined
+        }))
+      };
+    }
+
+    function barOption(labels, data, color) {
+      return {
+        backgroundColor: "transparent",
+        tooltip: commonTooltip("axis"),
+        grid: { left: 28, right: 8, top: 12, bottom: 20 },
+        xAxis: { type: "category", data: labels, ...axisStyle(10) },
+        yAxis: { type: "value", ...axisStyle(10) },
+        series: [{
+          type: "bar",
+          data,
+          barWidth: 12,
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: color },
+              { offset: 1, color: "rgba(38, 103, 230, .42)" }
+            ]),
+            borderRadius: [2, 2, 0, 0]
+          }
+        }]
+      };
+    }
+
+    function createChart(id, option) {
+      const chart = echarts.init(document.getElementById(id));
+      chart.setOption(option);
+      charts.push(chart);
+      return chart;
+    }
+
+    function renderTables() {
+      document.getElementById("leftRankRows").innerHTML = leftRoutes.map((row, i) => `
+        <tr data-route="${row[0]}"><td class="rank-no">${i + 1}</td><td>${row[0]}</td><td>${row[1].toLocaleString()}</td><td class="rank-up">${row[2]}</td></tr>
+      `).join("");
+
+      document.getElementById("routeRows").innerHTML = routeTop.map((row, i) => `
+        <tr data-route="${row[0]}"><td class="rank-no">${i + 1}</td><td>${row[0]}</td><td>${row[1].toLocaleString()}</td><td class="rank-up">${row[2]}</td><td style="color:${i < 3 ? chartColor.cyan : "#9ee6ff"}">${row[3]}</td></tr>
+      `).join("");
+
+      document.getElementById("dispatchRows").innerHTML = dispatchRows.map(row => `
+        <tr data-dispatch="${row[0]}-${row[1]}"><td>${row[0]}</td><td>→ ${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>
+      `).join("");
+
+      renderEvents("all");
+
+      const matrix = document.getElementById("priceMatrix");
+      const heads = ["", "华北", "东北", "华东", "华中", "华南", "西南", "西北"];
+      matrix.innerHTML = heads.map(head => `<div class="cell head">${head}</div>`).join("") + priceRows.map(row => {
+        return row.map((value, index) => {
+          if (index === 0) return `<div class="cell head">${value}</div>`;
+          const cls = value === "--" ? "head" : (value >= 1.08 ? "high" : value >= 0.98 ? "mid" : "low");
+          return `<div class="cell ${cls}">${value}</div>`;
+        }).join("");
+      }).join("");
+    }
+
+    function renderEvents(type) {
+      const rows = type === "all" ? eventData : eventData.filter(item => item.type === type);
+      document.getElementById("eventRows").innerHTML = rows.map(item => `
+        <tr data-event="${item.info}" data-type="${item.type}">
+          <td><img class="event-icon" src="${ICON_ROOT}${item.icon}" alt="" />${item.label}</td>
+          <td>${item.info}</td>
+          <td>${item.time}</td>
+          <td>${item.amount}</td>
+          <td><span class="badge ${item.badge}">${item.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function initCharts() {
+      if (window.CHINA_GEOJSON) {
+        echarts.registerMap("china", window.CHINA_GEOJSON);
+      }
+
+      createChart("networkTrendChart", lineOption(
+        ["1月", "3月", "5月", "7月", "9月", "11月"],
+        [
+          { name: "今年", color: chartColor.blue, data: [720, 780, 690, 850, 920, 1010] },
+          { name: "去年", color: chartColor.green, data: [520, 610, 560, 690, 790, 880] }
+        ],
+        { legend: true, left: 30, top: 25, bottom: 20, min: 0, max: 1200, area: true, symbolSize: 3 }
+      ));
+
+      createChart("lineSendChart", lineOption(
+        ["1月", "3月", "5月", "7月", "9月", "11月"],
+        [
+          { name: "今年", color: chartColor.blue, data: [420, 580, 650, 790, 980, 1150] },
+          { name: "去年", color: chartColor.green, data: [320, 480, 550, 620, 750, 820] }
+        ],
+        { left: 30, top: 20, bottom: 20, min: 0, max: 1200, area: true, symbolSize: 3 }
+      ));
+
+      if (window.CHINA_GEOJSON) {
+        const smallData = window.CHINA_GEOJSON.features.map((feature, i) => ({
+          name: feature.properties.name,
+          value: [46, 68, 71, 55, 82, 92, 64, 78, 88][i % 9]
+        }));
+        createChart("smallChinaChart", {
+          backgroundColor: "transparent",
+          tooltip: commonTooltip("item"),
+          visualMap: { show: false, min: 30, max: 100, inRange: { color: ["#1d5d9d", "#2f8dd7", "#66d082", "#ffd454", "#e2523d"] } },
+          series: [{
+            type: "map",
+            map: "china",
+            roam: false,
+            top: 0,
+            bottom: 0,
+            left: 6,
+            right: 4,
+            data: smallData,
+            label: { show: false },
+            itemStyle: { borderColor: "rgba(137, 218, 255, .55)", borderWidth: .7, areaColor: "#114f88" },
+            emphasis: { itemStyle: { areaColor: "#2aa9e8" }, label: { show: false } }
+          }]
+        });
+      }
+
+      mainMapChart = createChart("mainMap", mapOption());
+
+      createChart("durationChart", lineOption(["4-23", "4-30", "5-7", "5-14", "5-21"], [{ name: "平均时长", color: chartColor.cyan, data: [24.1, 23.8, 24.4, 23.9, 23.6] }], { left: 32, top: 8, bottom: 18, min: 20, max: 28, area: true, symbolSize: 3 }));
+      createChart("lossChart", lineOption(["4-23", "4-30", "5-7", "5-14", "5-21"], [{ name: "损耗率", color: chartColor.green, data: [0.38, 0.33, 0.31, 0.30, 0.28] }], { left: 28, top: 8, bottom: 18, min: 0, max: .6, area: true, symbolSize: 3 }));
+      createChart("coldBreakChart", barOption(["4-23", "4-30", "5-7", "5-14", "5-21"], [26, 32, 24, 20, 18], "#438dff"));
+      createChart("costChart", lineOption(["4-23", "4-30", "5-7", "5-14", "5-21"], [{ name: "成本占比", color: chartColor.cyan, data: [4.72, 4.81, 4.48, 4.36, 4.62] }], { left: 28, top: 8, bottom: 18, min: 3.5, max: 5.2, area: true, symbolSize: 3 }));
+      createChart("forecast24Chart", lineOption(["00", "03", "06", "09", "12", "15", "18"], [{ name: "可用运力", color: chartColor.cyan, data: [17880, 17620, 18140, 17980, 18640, 19120, 19845] }], { left: 8, right: 4, top: 8, bottom: 15, min: 17000, max: 20200, fontSize: 9, area: true, symbolSize: 3, hideY: true, hideX: true }));
+      createChart("forecast48Chart", lineOption(["00", "03", "06", "09", "12", "15", "18"], [{ name: "可用运力", color: chartColor.cyan, data: [16420, 16880, 17120, 16960, 17480, 17930, 18632] }], { left: 8, right: 4, top: 8, bottom: 15, min: 16000, max: 19000, fontSize: 9, area: true, symbolSize: 3, hideY: true, hideX: true }));
+    }
+
+    function mapOption() {
+      const coord = {
+        "北京交易中心": [116.405, 39.905],
+        "东北节点": [125.324, 43.886],
+        "珠海调节点": [113.576, 22.271],
+        "山东产区": [118.675, 36.651],
+        "河南产区": [113.665, 34.758],
+        "湖北产区": [112.298, 30.585],
+        "四川产区": [104.065, 30.659],
+        "西南节点": [102.832, 24.88],
+        "大湾区节点": [113.27, 23.129],
+        "长三角节点": [121.473, 31.23],
+        "辽宁产区": [123.431, 41.805],
+        "江苏产区": [118.763, 32.061],
+        "湖南产区": [112.983, 28.194],
+        "河北产区": [114.502, 38.045]
+      };
+      const nodeMeta = [
+        ["北京交易中心", chartColor.yellow, 19, "hub"],
+        ["东北节点", chartColor.cyan, 15, "yard"],
+        ["珠海调节点", chartColor.cyan, 14, "yard"],
+        ["山东产区", chartColor.green, 13, "yard"],
+        ["河南产区", chartColor.green, 13, "yard"],
+        ["湖北产区", chartColor.green, 13, "yard"],
+        ["四川产区", chartColor.purple, 15, "yard"],
+        ["西南节点", chartColor.cyan, 14, "yard"],
+        ["大湾区节点", chartColor.yellow, 18, "hub"],
+        ["长三角节点", chartColor.cyan, 17, "hub"]
+      ];
+      const routeDefs = [
+        ["山东产区", "长三角节点", chartColor.green, .18, 1482],
+        ["河南产区", "大湾区节点", chartColor.green, .2, 1176],
+        ["河北产区", "北京交易中心", chartColor.yellow, .1, 965],
+        ["江苏产区", "长三角节点", chartColor.green, .12, 842],
+        ["湖北产区", "大湾区节点", chartColor.yellow, .22, 781],
+        ["辽宁产区", "山东产区", chartColor.green, .18, 684],
+        ["四川产区", "西南节点", chartColor.purple, .1, 603],
+        ["湖南产区", "长三角节点", chartColor.red, .24, 558],
+        ["北京交易中心", "东北节点", chartColor.green, .28, 432],
+        ["北京交易中心", "珠海调节点", chartColor.yellow, .34, 512],
+        ["北京交易中心", "长三角节点", chartColor.cyan, .18, 652],
+        ["河南产区", "北京交易中心", chartColor.cyan, .2, 725],
+        ["四川产区", "北京交易中心", chartColor.cyan, .32, 698],
+        ["西南节点", "北京交易中心", chartColor.green, .28, 622],
+        ["湖北产区", "山东产区", chartColor.red, .16, 354],
+        ["长三角节点", "东北节点", chartColor.green, .24, 286],
+        ["大湾区节点", "长三角节点", chartColor.red, .25, 338],
+        ["西南节点", "长三角节点", chartColor.green, .34, 424]
+      ];
+      const vehicles = routeDefs.flatMap((route, i) => {
+        const from = coord[route[0]];
+        const to = coord[route[1]];
+        return [
+          { name: `${route[0]}车辆`, value: [from[0] * .64 + to[0] * .36, from[1] * .64 + to[1] * .36, i] },
+          { name: `${route[1]}车辆`, value: [from[0] * .28 + to[0] * .72, from[1] * .28 + to[1] * .72, i] }
+        ];
+      });
+
+      return {
+        backgroundColor: "transparent",
+        tooltip: {
+          trigger: "item",
+          confine: true,
+          backgroundColor: "rgba(2, 20, 48, .94)",
+          borderColor: "rgba(69, 234, 255, .48)",
+          textStyle: { color: "#e8f8ff", fontSize: 12 },
+          formatter(params) {
+            if (params.seriesType === "lines") {
+              return `${params.data.fromName} → ${params.data.toName}<br/>发送量：${params.data.amount}吨`;
+            }
+            if (params.seriesType === "effectScatter") {
+              return `${params.name}<br/>在线车辆：${params.value[2]}辆`;
+            }
+            return params.name || "";
+          }
+        },
+        geo: {
+          map: "china",
+          roam: false,
+          zoom: 1.22,
+          center: [106.2, 34.5],
+          top: 16,
+          bottom: 14,
+          left: 10,
+          right: 10,
+          itemStyle: {
+            areaColor: "rgba(20, 84, 145, .46)",
+            borderColor: "rgba(128, 218, 255, .72)",
+            borderWidth: 1.05,
+            shadowBlur: 13,
+            shadowColor: "rgba(80, 204, 255, .46)"
+          },
+          emphasis: {
+            label: { show: false },
+            itemStyle: { areaColor: "rgba(36, 140, 206, .58)" }
+          }
+        },
+        series: [
+          {
+            type: "map",
+            map: "china",
+            geoIndex: 0,
+            data: [],
+            label: { show: false },
+            tooltip: { show: false }
+          },
+          {
+            name: "蜂窝流向",
+            type: "lines",
+            coordinateSystem: "geo",
+            zlevel: 4,
+            effect: {
+              show: true,
+              period: 4.6,
+              trailLength: .26,
+              symbol: "circle",
+              symbolSize: 4,
+              color: "#fff"
+            },
+            lineStyle: {
+              width: 2,
+              opacity: .86,
+              shadowBlur: 8,
+              shadowColor: "rgba(69, 234, 255, .55)"
+            },
+            data: routeDefs.map(item => ({
+              fromName: item[0],
+              toName: item[1],
+              amount: item[4],
+              coords: [coord[item[0]], coord[item[1]]],
+              lineStyle: { color: item[2], curveness: item[3], width: item[2] === chartColor.red ? 2.3 : 1.9 }
+            }))
+          },
+          {
+            name: "车辆位置",
+            type: "scatter",
+            coordinateSystem: "geo",
+            zlevel: 5,
+            symbol: "roundRect",
+            symbolSize: [13, 8],
+            itemStyle: {
+              color(params) {
+                return [chartColor.green, chartColor.yellow, chartColor.red, chartColor.cyan][params.data.value[2] % 4];
+              },
+              borderColor: "#dffcff",
+              borderWidth: 1,
+              shadowBlur: 9,
+              shadowColor: "rgba(255,255,255,.55)"
+            },
+            data: vehicles
+          },
+          {
+            name: "节点",
+            type: "effectScatter",
+            coordinateSystem: "geo",
+            zlevel: 6,
+            rippleEffect: { brushType: "stroke", period: 3.2, scale: 3.8 },
+            label: {
+              show: true,
+              formatter: "{b}",
+              position: "right",
+              color: "#dff8ff",
+              fontSize: 12,
+              fontWeight: 800,
+              backgroundColor: "rgba(0, 20, 48, .64)",
+              borderColor: "rgba(94, 221, 255, .48)",
+              borderWidth: 1,
+              borderRadius: 3,
+              padding: [3, 6],
+              textShadowBlur: 8,
+              textShadowColor: "rgba(69, 234, 255, .85)"
+            },
+            symbolSize(params) {
+              return params[3];
+            },
+            itemStyle: {
+              color(params) { return params.data.itemStyle.color; },
+              shadowBlur: 12,
+              shadowColor: "rgba(69, 234, 255, .8)"
+            },
+            data: nodeMeta.map(item => ({
+              name: item[0],
+              value: [...coord[item[0]], item[2] * 18, item[2] + 24],
+              symbol: item[3] === "hub"
+                ? `image://${ICON_ROOT}transport05-node-hub.png`
+                : `image://${ICON_ROOT}transport05-node-yard.png`,
+              nodeType: item[3],
+              itemStyle: { color: item[1] }
+            }))
+          }
+        ]
+      };
+    }
+
+    function openDrawer(key, override) {
+      const data = override || details[key] || details.vehicle;
+      document.querySelectorAll(".metric-card").forEach(card => card.classList.toggle("is-active", card.dataset.detail === key));
+      document.getElementById("drawerKicker").textContent = data.kicker;
+      document.getElementById("drawerTitle").textContent = data.title;
+      document.getElementById("drawerMetrics").innerHTML = data.metrics.map(item => `<div class="drawer-metric"><span>${item[0]}</span><b>${item[1]}</b></div>`).join("");
+      document.getElementById("drawerList").innerHTML = data.list.map(item => `<div><span>${item[0]}</span><b>${item[1]}</b></div>`).join("");
+      const el = document.getElementById("drawerChart");
+      if (!drawerChart) {
+        drawerChart = echarts.init(el);
+        charts.push(drawerChart);
+      }
+      drawerChart.setOption(lineOption(data.labels, data.series, { left: 38, right: 14, top: 28, bottom: 26, area: true }), true);
+      document.getElementById("drawer").classList.add("is-open");
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("is-show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("is-show"), 1800);
+    }
+
+    function bindInteractions() {
+      document.querySelectorAll(".metric-card").forEach(card => {
+        card.addEventListener("click", () => openDrawer(card.dataset.detail));
+      });
+      document.getElementById("drawerClose").addEventListener("click", () => {
+        document.getElementById("drawer").classList.remove("is-open");
+      });
+      document.getElementById("eventTabs").addEventListener("click", event => {
+        const tab = event.target.closest(".tab");
+        if (!tab) return;
+        document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("is-active", btn === tab));
+        renderEvents(tab.dataset.type);
+      });
+      document.getElementById("eventRows").addEventListener("click", event => {
+        const row = event.target.closest("tr");
+        if (!row) return;
+        const item = eventData.find(entry => entry.info === row.dataset.event);
+        openDrawer("event", {
+          kicker: "异常处置",
+          title: item.info,
+          metrics: [["类型", item.label], ["影响量", `${item.amount}吨`], ["状态", item.status]],
+          labels: ["受理", "派单", "处置", "恢复"],
+          series: [{ name: "处置进度", color: item.badge === "green" ? chartColor.green : chartColor.orange, data: item.badge === "green" ? [20, 52, 86, 100] : [15, 38, 62, 78] }],
+          list: [["发生时间", item.time], ["责任中心", "区域调度中心"], ["预估恢复", item.badge === "green" ? "已恢复" : "42分钟"]]
+        });
+      });
+      document.querySelectorAll("#routeRows tr, #leftRankRows tr, #dispatchRows tr").forEach(row => {
+        row.addEventListener("click", () => showToast(`${row.dataset.route || row.dataset.dispatch} 已同步到地图态势`));
+      });
+      if (mainMapChart) {
+        mainMapChart.on("click", params => {
+          if (params.seriesType === "effectScatter") {
+            openDrawer("node", {
+              kicker: "节点调度",
+              title: params.name,
+              metrics: [["在线车辆", `${params.value[2]}辆`], ["准时率", "95.2%"], ["冷链覆盖", "97.1%"]],
+              labels: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
+              series: [{ name: "节点负荷", color: chartColor.cyan, data: [62, 68, 79, 84, 78, 72] }],
+              list: [["主通道", "北京交易中心"], ["转运效率", "91.6%"], ["异常线路", "3条"]]
+            });
+          }
+        });
+      }
+    }
+
+    renderTables();
+    initCharts();
+    bindInteractions();
+    window.addEventListener("resize", fitScreen);
+    fitScreen();
+  </script>
+</body>
+</html>
