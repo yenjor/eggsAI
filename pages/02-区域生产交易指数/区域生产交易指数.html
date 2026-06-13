@@ -1180,13 +1180,13 @@
         makeChart('productionRank', {
           backgroundColor: 'transparent',
           tooltip: tooltip(),
-          grid: { left: 72, right: 52, top: 0, bottom: 8 },
+          grid: { left: 72, right: 52, top: 2, bottom: 28 },
           xAxis: { ...axisBase('value'), show: false, max: 65 },
-          yAxis: { ...axisBase(), inverse: true, data: ['河南', '山东', '河北', '辽宁', '安徽', '江苏', '湖北', '四川', '广西', '江西'], axisLabel: { fontSize: 10, interval: 0, margin: 6 } },
+          yAxis: { ...axisBase(), inverse: true, data: ['河南', '山东', '河北', '辽宁', '安徽', '江苏', '湖北', '四川', '广西', '江西'], axisLabel: { fontSize: 9, interval: 0, margin: 6 } },
           series: [{
             name: '月度产量',
             type: 'bar',
-            barWidth: 8,
+            barWidth: 6,
             barCategoryGap: '38%',
             data: [58.72, 44.65, 31.58, 27.48, 18.83, 16.85, 14.62, 13.57, 11.24, 9.87],
             label: { show: true, position: 'right', color: '#dceeff', fontSize: 9, formatter: '{c}万' },

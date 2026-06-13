@@ -4,3 +4,4 @@ server.out.log
 server.err.log
 .playwright-cli/
 .firecrawl/
+.cursor
